@@ -1391,9 +1391,10 @@ remote_meck_test_() ->
 
 remote_setup() ->
     [] = os:cmd("epmd -daemon"),
-    net_kernel:start([meck_eunit_test, shortnames]),
+    net_kernel:start(['meck_eunit_test@127.0.0.1', longnames]),
     {ok, Pid, Node} = peer:start_link(#{
         name => meck_remote_test,
+        host => "127.0.0.1",
         args => ["-pa", test_dir()]
     }),
     {Mod, Bin, File} = code:get_object_code(meck),
