@@ -1,5 +1,5 @@
 <!-- markdownlint-disable-line MD013 -->
-# Meck [![CI Status][ci-img]](https://github.com/eproxus/meck/actions/workflows/erlang.yml?query=branch%3Amaster) [![Hex.pm Version][hex-img]](https://hex.pm/packages/meck) [![Docs][docs-img]](https://hexdocs.pm/meck) [![Minimum Erlang Version][erlang-img]](https://github.com/eproxus/meck/blob/master/.github/workflows/erlang.yml#L14) [![License][license-img]](LICENSE) [![GitHub Sponsors][sponsors-img]](https://github.com/sponsors/eproxus)
+# Meck [![CI Status][ci-img]](https://github.com/eproxus/meck/actions/workflows/ci.yml?query=branch%3Amaster) [![Hex.pm Version][hex-img]](https://hex.pm/packages/meck) [![Docs][docs-img]](https://hexdocs.pm/meck) [![Minimum Erlang Version][erlang-img]](https://github.com/eproxus/meck/blob/master/.github/workflows/ci.yml#L41) [![License][license-img]](LICENSE) [![GitHub Sponsors][sponsors-img]](https://github.com/sponsors/eproxus)
 
 A mocking library for Erlang.
 
@@ -307,7 +307,7 @@ This project adheres to [Semantic Versioning][semver].
 
 This project uses the [Apache License 2.0][license].
 
-[ci-img]:               https://img.shields.io/github/actions/workflow/status/eproxus/meck/erlang.yml?label=ci
+[ci-img]:               https://img.shields.io/github/actions/workflow/status/eproxus/meck/ci.yml?label=ci
 [hex-img]:              https://img.shields.io/hexpm/v/meck
 [docs-img]:             https://img.shields.io/badge/docs-hexdocs-blue
 [erlang-img]:           https://img.shields.io/badge/erlang-27+-blue.svg

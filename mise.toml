@@ -1,0 +1,50 @@
+[tools]
+erlang = "29.1"
+rebar = "3.28.1"
+jactionlint = "latest"
+
+[tools."github:whatsapp/erlang-language-platform"]
+version = "2026-12-14"
+asset_pattern = """\
+elp-{{ os() }}\
+-{% if arch() == 'x64' %}x86_64{% else %}aarch64{% endif %}\
+-*-otp-{{ get_env(name='MISE_ERLANG_VERSION', default='29.1') }}*.tar.gz\
+"""
+
+[tasks."verify:rebar"]
+description = "Run rebar3 verification checks"
+run = """
+rebar3 compile
+rebar3 xref
+rebar3 dialyzer
+"""
+
+[tasks."verify:elp"]
+description = "Run ELP lint and eqWAlizer checks"
+# elp runs rebar3, which cannot run concurrently.
+wait_for = ["verify:rebar"]
+run = """
+elp lint --no-connect --format json
+elp eqwalize-all --no-connect --bail-on-error
+"""
+
+[tasks."verify:actions"]
+description = "Lint GitHub Actions workflows"
+run = "jactionlint"
+
+[tasks.lint]
+description = "Run OTP-independent linters"
+depends = ["verify:actions"]
+
+[tasks.verify]
+description = "Run all verification checks"
+depends = ["verify:rebar", "verify:elp", "lint"]
+
+[tasks.docs]
+description = "Generate documentation"
+run = "rebar3 ex_doc"
+
+[tasks.test]
+description = "Run all tests"
+wait_for = ["verify:rebar", "verify:elp"]
+run = "rebar3 eunit"

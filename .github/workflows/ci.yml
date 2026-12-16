@@ -1,0 +1,71 @@
+---
+name: Continuous Integration
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{github.workflow}}-${{github.ref}}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  lint:
+    name: Lint
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+
+      - run: mise run --output=keep-order lint
+
+  test:
+    name: Erlang ${{matrix.erlang}}
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    strategy:
+      matrix:
+        # Pinned to 29.1 because ELP 2026-12-14 has no builds for OTP 29.2.
+        erlang: ["27", "28", "29.1"]
+
+    env:
+      MISE_ERLANG_VERSION: ${{matrix.erlang}}
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
+        with:
+          cache_key_prefix: mise-v1-erlang-${{ matrix.erlang }}
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/rebar3
+            _build
+            !_build/test/logs
+          # yamllint disable-line rule:line-length
+          key: rebar3-${{runner.os}}_${{runner.arch}}-erlang-${{matrix.erlang}}-rebar-${{hashFiles('mise.toml', 'rebar.config', 'rebar.lock')}}
+          restore-keys: |
+            rebar3-${{runner.os}}_${{runner.arch}}-erlang-${{matrix.erlang}}-
+
+      - name: Verify rebar3
+        run: mise run --output=keep-order verify:rebar
+
+      - name: Verify ELP
+        run: mise run --output=keep-order verify:elp
+
+      - name: Test
+        run: mise run --output=keep-order test
