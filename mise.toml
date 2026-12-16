@@ -28,8 +28,8 @@ description = "Run ELP lint and eqWAlizer checks"
 # elp runs rebar3, which cannot run concurrently.
 wait_for = ["verify:rebar"]
 run = """
-elp lint --no-connect --format json
-elp eqwalize-all --no-connect --bail-on-error
+elp lint --no-connect --format "${ELP_FORMAT:-json}"
+elp eqwalize-all --no-connect --bail-on-error --format "${ELP_FORMAT:-json}"
 """
 
 [tasks."verify:markdown"]

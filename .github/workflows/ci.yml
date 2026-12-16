@@ -39,9 +39,14 @@ jobs:
       matrix:
         # Pinned to 29.1 because ELP 2026-12-14 has no builds for OTP 29.2.
         erlang: ["27", "28", "29.1"]
+        include:
+          # All jobs report the same ELP findings: annotate them from one only.
+          - erlang: "29.1"
+            elp-format: github
 
     env:
       MISE_ERLANG_VERSION: ${{matrix.erlang}}
+      ELP_FORMAT: ${{matrix.elp-format || 'json'}}
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
