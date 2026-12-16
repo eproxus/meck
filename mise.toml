@@ -2,6 +2,7 @@
 erlang = "29.1"
 rebar = "3.28.1"
 jactionlint = "latest"
+markdownlint-cli2 = "latest"
 yamllint = "latest"
 
 [tools."github:whatsapp/erlang-language-platform"]
@@ -29,6 +30,10 @@ elp lint --no-connect --format json
 elp eqwalize-all --no-connect --bail-on-error
 """
 
+[tasks."verify:markdown"]
+description = "Lint Markdown files"
+run = 'markdownlint-cli2 "**/*.md" "!_build" "!CHANGELOG.md"'
+
 [tasks."verify:yaml"]
 description = "Lint YAML files"
 run = "yamllint --strict -c .yamllint.yml ."
@@ -39,7 +44,7 @@ run = "jactionlint"
 
 [tasks.lint]
 description = "Run OTP-independent linters"
-depends = ["verify:yaml", "verify:actions"]
+depends = ["verify:markdown", "verify:yaml", "verify:actions"]
 
 [tasks.verify]
 description = "Run all verification checks"

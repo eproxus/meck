@@ -43,7 +43,7 @@ A mocking library for Erlang.
 Here's an example of using Meck in the Erlang shell:
 
 ```erlang
-1> meck:new(dog, [non_strict]). % non_strict is used to create modules that don't exist
+1> meck:new(dog, [non_strict]). % non_strict creates modules that don't exist
 ok
 2> meck:expect(dog, bark, fun() -> "Woof!" end).
 ok

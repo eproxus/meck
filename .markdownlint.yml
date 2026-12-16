@@ -1,0 +1,7 @@
+---
+default: true
+MD007:
+  indent: 4
+MD013:
+  line_length: 80
+  tables: false
