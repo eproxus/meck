@@ -1,6 +1,7 @@
 [tools]
 erlang = "29.1"
 rebar = "3.28.1"
+glow = "latest"
 jactionlint = "latest"
 markdownlint-cli2 = "latest"
 shellcheck = "latest"
@@ -97,10 +98,16 @@ run = 'git push origin master "v${usage_version}"'
 
 [tasks."release:preview"]
 description = "Print release tag, commit, and changelog entry"
+usage = 'arg "[version]" help="Release version without v prefix (defaults to current tag)"'
 run = """
 set -eu
-TAG=$(git describe --tags --exact-match)
-VSN=${TAG#v}
+if [ -n "${usage_version:-}" ]; then
+  VSN="${usage_version}"
+  TAG="v${VSN}"
+else
+  TAG=$(git describe --tags --exact-match)
+  VSN="${TAG#v}"
+fi
 echo "Release: ${TAG}"
 echo "Commit:  $(git log -1 --format='%H %s')"
 echo ""
@@ -108,7 +115,7 @@ awk -v header="## [${VSN}]" '
   index($0, header) == 1 { printing = 1 }
   printing && substr($0, 1, 4) == "## [" && index($0, header) != 1 { exit }
   printing { print }
-' CHANGELOG.md
+' CHANGELOG.md | glow
 """
 
 [tasks."release:publish"]
@@ -121,6 +128,18 @@ mise run clean
 rebar3 hex publish
 """
 
+[tasks."release:ship"]
+description = "Tag, push, and publish a checked release"
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+confirm = "Tag, push to origin, and publish this release to Hex?"
+run = """
+set -eu
+mise run release:tag "${usage_version}"
+mise run release:push "${usage_version}"
+mise run clean
+rebar3 hex publish
+"""
+
 [tasks.release]
 description = "Cut and publish a new release"
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
@@ -128,7 +147,6 @@ run = """
 set -eu
 mise run clean
 mise run release:check "${usage_version}"
-mise run release:tag "${usage_version}"
-mise run release:push "${usage_version}"
-mise run release:publish
+mise run release:preview "${usage_version}"
+mise run release:ship "${usage_version}"
 """
