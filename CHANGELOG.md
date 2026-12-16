@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 *None*.
 
+## [1.2.1] - 2026-12-16
+
+### Fixed
+
+- Fix eqWAlizer errors in type specs ([\#271](https://github.com/eproxus/meck/pull/271)) ([robertoaloi](https://github.com/robertoaloi))
+- Fix Hex SPDX license identifier in `meck.app.src` (`Apache-2.0`)
+
 ## [1.2.0] - 2026-05-27
 
 ### Added
@@ -381,11 +388,12 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 - dialyzer unmatched return errors ([\#24](https://github.com/eproxus/meck/issues/24))
 
-[Unreleased]: https://github.com/eproxus/meck/compare/1.2.0...HEAD
-[1.2.0]: https://github.com/eproxus/meck/compare/1.1.1...1.2.0
-[1.1.1]: https://github.com/eproxus/meck/compare/1.1.0...1.1.1
-[1.1.0]: https://github.com/eproxus/meck/compare/1.0.0...1.1.0
-[1.0.0]: https://github.com/eproxus/meck/compare/0.9.2...1.0.0
+[Unreleased]: https://github.com/eproxus/meck/compare/v1.2.1...HEAD
+[1.2.1]: https://github.com/eproxus/meck/compare/v1.2.0...v1.2.1
+[1.2.0]: https://github.com/eproxus/meck/compare/v1.1.1...v1.2.0
+[1.1.1]: https://github.com/eproxus/meck/compare/v1.1.0...v1.1.1
+[1.1.0]: https://github.com/eproxus/meck/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/eproxus/meck/compare/0.9.2...v1.0.0
 [0.9.2]: https://github.com/eproxus/meck/compare/0.9.1...0.9.2
 [0.9.1]: https://github.com/eproxus/meck/compare/0.9.0...0.9.1
 [0.9.0]: https://github.com/eproxus/meck/compare/0.8.13...0.9.0
