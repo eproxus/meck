@@ -66,16 +66,22 @@ description = "Run all tests"
 wait_for = ["verify:rebar", "verify:elp"]
 run = "rebar3 eunit"
 
-[tasks."release:check"]
-description = "Verify repository is ready to release"
-depends = ["verify", "test"]
-usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+[tasks."release:check-clean"]
+description = "Verify working copy has no uncommitted changes"
 run = """
 set -eu
 if [ -n "$(git status --short)" ]; then
   echo "fatal: dirty repository" >&2
   exit 1
 fi
+"""
+
+[tasks."release:check"]
+description = "Verify repository is ready to release"
+depends = ["release:check-clean", "verify", "test"]
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+run = """
+set -eu
 if ! grep -Fq "## [${usage_version}]" CHANGELOG.md; then
   echo "fatal: CHANGELOG.md has no section for ${usage_version}" >&2
   exit 1
@@ -120,7 +126,7 @@ awk -v header="## [${VSN}]" '
 
 [tasks."release:publish"]
 description = "Clean build artifacts and publish to Hex"
-depends = ["release:preview"]
+depends = ["release:check-clean", "release:preview"]
 confirm = "Publish this release to Hex?"
 run = """
 set -eu
