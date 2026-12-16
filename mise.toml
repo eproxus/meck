@@ -4,7 +4,6 @@ rebar = "3.28.1"
 jactionlint = "latest"
 markdownlint-cli2 = "latest"
 shellcheck = "latest"
-shfmt = "latest"
 yamllint = "latest"
 
 [tools."github:whatsapp/erlang-language-platform"]
@@ -19,6 +18,7 @@ elp-{{ os() }}\
 description = "Run rebar3 verification checks"
 run = """
 rebar3 compile
+rebar3 as test compile
 rebar3 xref
 rebar3 dialyzer
 """
@@ -40,21 +40,21 @@ run = 'markdownlint-cli2 "**/*.md" "!_build" "!CHANGELOG.md"'
 description = "Lint YAML files"
 run = "yamllint --strict -c .yamllint.yml ."
 
-[tasks."verify:shell"]
-description = "Lint shell scripts"
-run = ["shellcheck -o all .scripts/*.sh", "shfmt --diff .scripts/*.sh"]
-
 [tasks."verify:actions"]
 description = "Lint GitHub Actions workflows"
 run = "jactionlint"
 
 [tasks.lint]
 description = "Run OTP-independent linters"
-depends = ["verify:markdown", "verify:yaml", "verify:shell", "verify:actions"]
+depends = ["verify:markdown", "verify:yaml", "verify:actions"]
 
 [tasks.verify]
 description = "Run all verification checks"
 depends = ["verify:rebar", "verify:elp", "lint"]
+
+[tasks.clean]
+description = "Remove build artifacts"
+run = "rm -rf _build"
 
 [tasks.docs]
 description = "Generate documentation"
@@ -64,3 +64,71 @@ run = "rebar3 ex_doc"
 description = "Run all tests"
 wait_for = ["verify:rebar", "verify:elp"]
 run = "rebar3 eunit"
+
+[tasks."release:check"]
+description = "Verify repository is ready to release"
+depends = ["verify", "test"]
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+run = """
+set -eu
+if [ -n "$(git status --short)" ]; then
+  echo "fatal: dirty repository" >&2
+  exit 1
+fi
+if ! grep -Fq "## [${usage_version}]" CHANGELOG.md; then
+  echo "fatal: CHANGELOG.md has no section for ${usage_version}" >&2
+  exit 1
+fi
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse master)" ]; then
+  echo "fatal: HEAD does not match master" >&2
+  exit 1
+fi
+"""
+
+[tasks."release:tag"]
+description = "Create a signed release tag"
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+run = 'git tag -s "v${usage_version}" -m "Version ${usage_version}"'
+
+[tasks."release:push"]
+description = "Push master and the release tag"
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+run = 'git push origin master "v${usage_version}"'
+
+[tasks."release:preview"]
+description = "Print release tag, commit, and changelog entry"
+run = """
+set -eu
+TAG=$(git describe --tags --exact-match)
+VSN=${TAG#v}
+echo "Release: ${TAG}"
+echo "Commit:  $(git log -1 --format='%H %s')"
+echo ""
+awk -v header="## [${VSN}]" '
+  index($0, header) == 1 { printing = 1 }
+  printing && substr($0, 1, 4) == "## [" && index($0, header) != 1 { exit }
+  printing { print }
+' CHANGELOG.md
+"""
+
+[tasks."release:publish"]
+description = "Clean build artifacts and publish to Hex"
+depends = ["release:preview"]
+confirm = "Publish this release to Hex?"
+run = """
+set -eu
+mise run clean
+rebar3 hex publish
+"""
+
+[tasks.release]
+description = "Cut and publish a new release"
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+run = """
+set -eu
+mise run clean
+mise run release:check "${usage_version}"
+mise run release:tag "${usage_version}"
+mise run release:push "${usage_version}"
+mise run release:publish
+"""
