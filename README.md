@@ -1,5 +1,5 @@
 <!-- markdownlint-disable-line MD013 -->
-# Meck [![CI Status][ci-img]](https://github.com/eproxus/meck/actions/workflows/ci.yml?query=branch%3Amaster) [![Hex.pm Version][hex-img]](https://hex.pm/packages/meck) [![Docs][docs-img]](https://hexdocs.pm/meck) [![Minimum Erlang Version][erlang-img]](https://github.com/eproxus/meck/blob/master/.github/workflows/ci.yml#L41) [![License][license-img]](LICENSE) [![GitHub Sponsors][sponsors-img]](https://github.com/sponsors/eproxus)
+# Meck [![CI Status][ci-img]](https://github.com/eproxus/meck/actions/workflows/ci.yml?query=branch%3Amain) [![Hex.pm Version][hex-img]](https://hex.pm/packages/meck) [![Docs][docs-img]](https://hexdocs.pm/meck) [![Minimum Erlang Version][erlang-img]](https://github.com/eproxus/meck/blob/main/.github/workflows/ci.yml#L41) [![License][license-img]](LICENSE) [![GitHub Sponsors][sponsors-img]](https://github.com/sponsors/eproxus)
 
 A mocking library for Erlang.
 
@@ -324,7 +324,7 @@ This project uses the [Apache License 2.0][license].
 [liberapay]:            https://liberapay.com/eproxus/
 [sponsor-button-img]:   https://img.shields.io/github/sponsors/eproxus?label=Sponsor&color=EA4AAA&logo=GitHub%20Sponsors&style=social
 [liberapay-button-img]: https://liberapay.com/assets/widgets/donate.svg
-[changelog]:            https://github.com/eproxus/meck/blob/master/CHANGELOG.md
+[changelog]:            https://github.com/eproxus/meck/blob/main/CHANGELOG.md
 [releases]:             https://github.com/eproxus/meck/releases
 [code-of-conduct]:      CODE_OF_CONDUCT.md
 [semver]:               https://semver.org/spec/v2.0.0.html

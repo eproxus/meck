@@ -86,8 +86,8 @@ if ! grep -Fq "## [${usage_version}]" CHANGELOG.md; then
   echo "fatal: CHANGELOG.md has no section for ${usage_version}" >&2
   exit 1
 fi
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse master)" ]; then
-  echo "fatal: HEAD does not match master" >&2
+if [ "$(git rev-parse HEAD)" != "$(git rev-parse main)" ]; then
+  echo "fatal: HEAD does not match main" >&2
   exit 1
 fi
 """
@@ -98,9 +98,9 @@ usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
 run = 'git tag -s "v${usage_version}" -m "Version ${usage_version}"'
 
 [tasks."release:push"]
-description = "Push master and the release tag"
+description = "Push main and the release tag"
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
-run = 'git push origin master "v${usage_version}"'
+run = 'git push origin main "v${usage_version}"'
 
 [tasks."release:preview"]
 description = "Print release tag, commit, and changelog entry"

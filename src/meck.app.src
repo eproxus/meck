@@ -9,7 +9,7 @@
     % Hex.pm
     {licenses, ["Apache-2.0"]},
     {links, [
-        {"Changelog", "https://github.com/eproxus/meck/blob/master/CHANGELOG.md"},
+        {"Changelog", "https://github.com/eproxus/meck/blob/main/CHANGELOG.md"},
         {"GitHub", "https://github.com/eproxus/meck"}
     ]}
 ]}.
