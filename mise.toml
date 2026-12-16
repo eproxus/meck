@@ -2,6 +2,7 @@
 erlang = "29.1"
 rebar = "3.28.1"
 jactionlint = "latest"
+yamllint = "latest"
 
 [tools."github:whatsapp/erlang-language-platform"]
 version = "2026-12-14"
@@ -28,13 +29,17 @@ elp lint --no-connect --format json
 elp eqwalize-all --no-connect --bail-on-error
 """
 
+[tasks."verify:yaml"]
+description = "Lint YAML files"
+run = "yamllint --strict -c .yamllint.yml ."
+
 [tasks."verify:actions"]
 description = "Lint GitHub Actions workflows"
 run = "jactionlint"
 
 [tasks.lint]
 description = "Run OTP-independent linters"
-depends = ["verify:actions"]
+depends = ["verify:yaml", "verify:actions"]
 
 [tasks.verify]
 description = "Run all verification checks"

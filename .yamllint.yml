@@ -1,0 +1,11 @@
+---
+extends: default
+ignore:
+  - _build
+rules:
+  line-length:
+    max: 80
+  comments:
+    min-spaces-from-content: 1
+  truthy:
+    check-keys: false
