@@ -94,13 +94,13 @@
 %% Instances of `matcher' can be created by {@link is/1} function from either a
 %% predicate function or a hamcrest matcher. (see {@link is/1} for details).
 %% An instance of this type may be specified in any or even all positions of an
-%% {@link arg_spec()}.
+%% {@link args_spec()}.
 
 -type args_spec() :: [any() | '_' | matcher()] | non_neg_integer().
 %% Argument specification is used to specify argument patterns throughout Meck.
 %% In particular it is used in definition of expectation clauses by
 %% {@link expect/3}, {@link expect/4}, and by history digging functions
-%% {@link num_called/3}, {@link called/3} to specify what arguments of a
+%% {@link num_calls/3}, {@link called/3} to specify what arguments of a
 %% function call of interest should look like.
 %%
 %% An argument specification can be given as a argument pattern list or
@@ -117,7 +117,7 @@
 %% a pattern based argument specification that consists solely of wildcards,
 %% and has the length of arity (e.g.: 3 is equivalent to ['_', '_', '_']).
 
--type ret_spec() :: meck_ret_spec:ret_spec().
+-type ret_spec() :: any().
 %% Opaque data structure that specifies a value or a set of values to be returned
 %% by a mock stub function defined by either {@link expect/3} and {@link expect/4}.
 %% Values of `ret_spec()' are constructed by {@link seq/1}, {@link loop/1},
@@ -231,8 +231,8 @@ new(Mod, Options) when is_list(Mod) ->
 %% particular `Func' variant an expectation is created for (that is, a function
 %% with arity 2 will generate an expectation for `Func/2').</dd>
 %% <dt>`['{@link func_clause_spec()}`]'</dt><dd>a list of {@link
-%% arg_spec()}/{@link ret_spec()} pairs. Whenever the function `Func' is called
-%% the arguments are matched against the {@link arg_spec()} in the list. As
+%% args_spec()}/{@link ret_spec()} pairs. Whenever the function `Func' is called
+%% the arguments are matched against the {@link args_spec()} in the list. As
 %% soon as the first match is found then a value defined by the corresponding
 %% {@link ret_spec()} is returned.</dd>
 %% </dl>
@@ -631,7 +631,7 @@ loop(Loop) -> meck_ret_spec:loop(Loop).
 %% values. It is intended to be in construction of clause specs for the
 %% {@link expect/3} function.
 %%
-%% Calls to an expect, created with {@link ret_spec} returned by this function,
+%% Calls to an expect, created with {@link ret_spec()} returned by this function,
 %% will exhaust the `Sequence' list of return values in order until the last
 %% value is reached. That value is then returned for all subsequent calls.
 -spec seq(Sequence) -> ret_spec() when
@@ -668,7 +668,7 @@ passthrough() -> meck_ret_spec:passthrough().
 -spec exec(fun()) -> ret_spec().
 exec(Fun) -> meck_ret_spec:exec(Fun).
 
-%% @doc creates a {@link matcher/0} instance from either `Predicate' or
+%% @doc creates a {@link matcher()} instance from either `Predicate' or
 %% `HamcrestMatcher'.
 %% <ul>
 %% <li>`Predicate' - is a single parameter function. If it returns `true' then
@@ -681,7 +681,7 @@ exec(Fun) -> meck_ret_spec:exec(Fun).
 -spec is(MatcherImpl) -> matcher() when
       MatcherImpl :: Predicate | HamcrestMatcher,
       Predicate :: fun((any()) -> any()),
-      HamcrestMatcher :: meck_matcher:hamcrest_matchspec().
+      HamcrestMatcher :: tuple().
 is(MatcherImpl) ->
     meck_matcher:new(MatcherImpl).
 

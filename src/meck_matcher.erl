@@ -44,7 +44,6 @@
 -type predicate() :: fun((X::any()) -> any()).
 -type matcher() :: #'$meck.matcher'{}.
 -type hamcrest_matchspec() :: tuple(). %% #'hamcrest.matchspec'{}
--export_type([hamcrest_matchspec/0]).
 
 %%%============================================================================
 %%% API

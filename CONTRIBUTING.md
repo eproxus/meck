@@ -39,10 +39,12 @@ Please check first if any similar issues have already been reported. If so,
 add to the discussion by commenting on one of those instead.
 
 When you're ready to submit a bug report you can use the
-[bug report template](.github/ISSUE_TEMPLATE.md) defined in the project (it's
+[bug report template][issue-template] defined in the project (it's
 automatically used whenever you create a new issue on GitHub). Make sure to
 fill in which versions you are using and instructions of how to reproduce the
 problem.
+
+[issue-template]: https://github.com/eproxus/meck/blob/master/.github/ISSUE_TEMPLATE.md
 
 ### Suggesting Enhancements
 
