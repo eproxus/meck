@@ -13,7 +13,8 @@ jobs:
       ELP_VERSION: "2026-11-19"
     strategy:
       matrix:
-        otp: ["27", "28", "29"]
+        # Pinned to 29.1 because ELP 2026-11-19 has no builds for OTP 29.2.
+        otp: ["27", "28", "29.1"]
         rebar3: ["3"]
     steps:
       - uses: actions/checkout@v4
