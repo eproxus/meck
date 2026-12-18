@@ -12,10 +12,10 @@
 %%% limitations under the License.
 %%%============================================================================
 
-%%% @private
-%%% @doc Provides functions for digging information from the recorded call
+%%% Provides functions for digging information from the recorded call
 %%% history.
 -module(meck_history).
+-moduledoc false.
 
 %% API
 -export_type([stack_trace_rec_r14b/0]).

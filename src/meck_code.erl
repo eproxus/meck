@@ -14,12 +14,10 @@
 %% limitations under the License.
 %%=============================================================================
 
-%% @hidden
-%% @author Adam Lindberg <eproxus@gmail.com>
-%% @copyright 2010-2017 Adam Lindberg, 2010-2011 Erlang Solutions Ltd
-%% @doc Module wrangling helper functions.
+%% Module wrangling helper functions.
 
 -module(meck_code).
+-moduledoc false.
 
 %% Interface exports
 -export([abstract_code/1]).

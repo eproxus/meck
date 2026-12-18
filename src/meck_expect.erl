@@ -12,9 +12,9 @@
 %%% limitations under the License.
 %%%============================================================================
 
-%%% @private
-%%% @doc Provides expectation processing functions.
+%%% Provides expectation processing functions.
 -module(meck_expect).
+-moduledoc false.
 
 %% API
 -export_type([func_ari/0]).

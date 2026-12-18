@@ -1,4 +1,3 @@
-%% @doc
 -module(meck_performance_test).
 
 %% Interface exports

@@ -1376,7 +1376,7 @@ run_mock_no_cover_file(Module) ->
     ok = meck:unload(Module),
     ?assert(not filelib:is_file(atom_to_list(Module) ++ ".coverdata")).
 
-%% @doc Verify that passthrough calls _don't_ appear in cover
+%% Verify that passthrough calls _don't_ appear in cover
 %% analysis.
 no_cover_passthrough_test() ->
     {ok, _} = cover:compile("test/meck_test_module.erl"),
@@ -1384,7 +1384,7 @@ no_cover_passthrough_test() ->
     passthrough_test([no_passthrough_cover]),
     {ok, {meck_test_module, {0, 3}}} = cover:analyze(meck_test_module, module).
 
-%% @doc Verify that passthrough calls appear in cover analysis.
+%% Verify that passthrough calls appear in cover analysis.
 cover_passthrough_test() ->
     {ok, _} = cover:compile("test/meck_test_module.erl"),
     ?assertEqual(
@@ -1451,7 +1451,7 @@ cover_path_test() ->
         ok = file:set_cwd(CWD)
     end.
 
-% @doc The mocked module is unloaded if the meck process crashes.
+% The mocked module is unloaded if the meck process crashes.
 unload_when_crashed_test() ->
     ok = meck:new(mymod, [non_strict]),
     ?assertMatch({file, _}, code:is_loaded(mymod)),
@@ -1466,7 +1466,7 @@ unload_when_crashed_test() ->
     ?assertEqual(undefined, whereis(SaltedName)),
     ?assertEqual(false, code:is_loaded(mymod)).
 
-% @doc The mocked module is unloaded if the meck process crashes.
+% The mocked module is unloaded if the meck process crashes.
 unlink_test() ->
     ok = meck:new(mymod, [no_link, non_strict]),
     SaltedName = mymod_meck,
@@ -1476,7 +1476,7 @@ unlink_test() ->
     ?assert(not lists:member(self(), Links)),
     ok = meck:unload(mymod).
 
-%% @doc A concurrent process calling into the mocked module while it's
+%% A concurrent process calling into the mocked module while it's
 %% being unloaded gets either the mocked response or the original
 %% response, but won't crash.
 atomic_unload_test() ->
@@ -1505,7 +1505,7 @@ atomic_unload_test() ->
     ?assertEqual(normal, wait_concurrent_req(StopReq)),
     ?assertEqual(normal, wait_concurrent_req(SpecReq)).
 
-%% @doc Exception is thrown when you run expect on a non-existing (and not yet
+%% Exception is thrown when you run expect on a non-existing (and not yet
 %% mocked) module.
 expect_without_new_test() ->
     ?assertError(
@@ -2304,14 +2304,13 @@ assert_called(Mod, Function, Args, Pid, WasCalled) ->
     ?assertEqual(WasCalled, meck:called(Mod, Function, Args, Pid)),
     ?assert(meck:validate(Mod)).
 
-%% @doc Spawn a new process to concurrently call `Fun'. `Fun' is
+%% Spawn a new process to concurrently call `Fun`. `Fun` is
 %% expected to send a request to the specified process, and this
 %% function will wait for this message to arrive. (Therefore the
 %% process should be suspended and not consuming its message queue.)
 %%
-%% The returned request handle can be used later in in {@link
-%% wait_concurrent_req/1} to wait for the concurrent process to
-%% terminate.
+%% The returned request handle can be used later in `wait_concurrent_req/1`
+%% to wait for the concurrent process to terminate.
 concurrent_req(Name, Fun) when is_atom(Name) ->
     case whereis(Name) of
         Pid when is_pid(Pid) ->
@@ -2325,9 +2324,8 @@ concurrent_req(Pid, Fun) when is_pid(Pid) ->
     wait_message(Pid, Msgs + 1, 100),
     Req.
 
-%% @doc Wait for a concurrent request started with {@link
-%% concurrent_req/2} to terminate. The return value is the exit reason
-%% of the process.
+%% Wait for a concurrent request started with `concurrent_req/2`
+%% to terminate. The return value is the exit reason of the process.
 wait_concurrent_req(Req = {Pid, Monitor}) ->
     receive
         {'DOWN', Monitor, process, Pid, Reason} ->

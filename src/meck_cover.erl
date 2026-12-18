@@ -12,10 +12,10 @@
 %% limitations under the License.
 %%=============================================================================
 
-%% @private
-%% @doc Module containing functions needed by meck to integrate with cover.
+%% Module containing functions needed by meck to integrate with cover.
 
 -module(meck_cover).
+-moduledoc false.
 
 %% Interface exports
 -export([compile_beam/2]).
@@ -35,19 +35,19 @@
 %% Interface exports
 %%=============================================================================
 
-%% @doc Enabled cover on `<name>_meck_original'.
+%% Enable cover on `<name>_meck_original`.
 compile_beam(OriginalMod, Bin) ->
     CompileBeams = alter_cover(),
     [{ok, _}] = CompileBeams([{OriginalMod, Bin}]).
 
-%% @doc Given a cover file `File' exported by `cover:export' overwrite
-%% the module name with `Name'.
+%% Given a cover file `File` exported by `cover:export` overwrite
+%% the module name with `Name`.
 rename_module(File, Name) ->
     NewTerms = change_cover_mod_name(read_cover_file(File), Name),
     write_terms(File, NewTerms),
     ok.
 
-%% @doc Dump cover data for `Mod' into a .coverdata file in the current
+%% Dump cover data for `Mod` into a .coverdata file in the current
 %% directory. Return the absolute path to the backup file.
 dump_coverdata(Mod) ->
     {ok, CWD} = file:get_cwd(),
@@ -56,8 +56,8 @@ dump_coverdata(Mod) ->
     ok = cover:export(Path, Mod),
     Path.
 
-%% @doc Flush coverage on this node to `MainNode' and return the cover-compiled
-%% BEAM binary for `Mod' from `MainNode'.
+%% Flush coverage on this node to `MainNode` and return the cover-compiled
+%% BEAM binary for `Mod` from `MainNode`.
 -spec backup_remote(module(), node()) -> {ok, binary()} | error.
 backup_remote(Mod, MainNode) ->
     % elp:ignore W0014 (cross_node_eval)
@@ -74,17 +74,15 @@ backup_remote(Mod, MainNode) ->
 %% Internal functions
 %%=============================================================================
 
-%% @private
-%%
-%% @doc Alter the cover BEAM module to export some of it's private
-%% functions.  This is done for two reasons:
+%% Alter the cover BEAM module to export some of its private
+%% functions. This is done for two reasons:
 %%
 %% 1. Meck needs to alter the export analysis data on disk and
-%% therefore needs to understand this format.  This is why `get_term'
-%% and `write' are exposed.
+%% therefore needs to understand this format. This is why `get_term`
+%% and `write` are exposed.
 %%
 %% 2. In order to avoid creating temporary files meck needs direct
-%% access to `compile_beams/1' which allows passing a binary.
+%% access to `compile_beams/1` which allows passing a binary.
 alter_cover() ->
     case lists:member({compile_beams, 1}, cover:module_info(exports)) of
         true ->

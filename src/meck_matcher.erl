@@ -12,13 +12,13 @@
 %%% limitations under the License.
 %%%============================================================================
 
-%%% @private
-%%% @doc This module introduces Matcher abstraction. It is an entity that can
+%%% This module introduces Matcher abstraction. It is an entity that can
 %%% be created from a predicate function or a matcher provided by a supported
 %%% framework (at the moment only Hamcrest is supported). Then it can be used
 %%% to check that an arbitrary value meets the matcher's criteria, matches in
 %%% other words.
 -module(meck_matcher).
+-moduledoc false.
 
 -export_type([matcher/0]).
 
@@ -68,9 +68,9 @@ new(Something) ->
 is_matcher(#'$meck.matcher'{}) -> true;
 is_matcher(_Other) -> false.
 
-%% @doc If `Something' is a {@link meck_matcher()} instance then `Value' is
-%% matched with it, otherwise `true' is returned effectively ignoring
-%% `Something''s value.
+%% If `Something` is a `matcher()` instance then `Value` is
+%% matched with it, otherwise `true` is returned effectively ignoring
+%% `Something`'s value.
 -spec match_ignore(Value :: any(), Something :: any()) -> boolean().
 match_ignore(Value, #'$meck.matcher'{type = predicate, impl = Predicate}) when
     is_function(Predicate, 1)

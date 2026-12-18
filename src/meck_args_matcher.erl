@@ -12,8 +12,8 @@
 %%% limitations under the License.
 %%%============================================================================
 
-%%% @private
 -module(meck_args_matcher).
+-moduledoc false.
 
 -export_type([args_spec/0]).
 -export_type([opt_args_spec/0]).

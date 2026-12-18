@@ -12,11 +12,11 @@
 %%% limitations under the License.
 %%%============================================================================
 
-%%% @hidden
-%%% @doc Implements a gen_server that maintains the state of a mocked module.
+%%% Implements a gen_server that maintains the state of a mocked module.
 %%% The state includes function stubs, call history, etc. Meck starts one such
 %%% process per mocked module.
 -module(meck_proc).
+-moduledoc false.
 -behaviour(gen_server).
 
 %% API
@@ -260,7 +260,6 @@ stop(Mod) ->
 %%% gen_server callbacks
 %%%============================================================================
 
-%% @hidden
 validate_options([]) ->
     ok;
 validate_options([no_link | Options]) ->
@@ -288,7 +287,6 @@ validate_options([{stub_all, _} | Options]) ->
 validate_options([UnknownOption | _]) ->
     erlang:error({bad_arg, UnknownOption}).
 
-%% @hidden
 init([Mod, Options]) ->
     validate_options(Options),
     Restore = code:is_loaded(Mod) =/= false,
@@ -329,7 +327,6 @@ init([Mod, Options]) ->
             {stop, {module_is_sticky, Mod}}
     end.
 
-%% @hidden
 -spec handle_call(request(), gen_server:from(), #state{}) ->
     {reply, term(), #state{}}
     | {noreply, #state{}}
@@ -445,7 +442,6 @@ handle_call(validate, _From, S) ->
 handle_call(stop, _From, S) ->
     {stop, normal, ok, S}.
 
-%% @hidden
 handle_cast(invalidate, S) ->
     {noreply, S#state{valid = false}};
 handle_cast(
@@ -472,7 +468,6 @@ handle_cast(
 handle_cast(_Msg, S) ->
     {noreply, S}.
 
-%% @hidden
 handle_info({'EXIT', Pid, _Reason}, S = #state{reload = Reload}) ->
     case Reload of
         {Pid, From} ->
@@ -484,7 +479,6 @@ handle_info({'EXIT', Pid, _Reason}, S = #state{reload = Reload}) ->
 handle_info(_Info, S) ->
     {noreply, S}.
 
-%% @hidden
 terminate(_Reason, #state{
     mod = Mod,
     original = OriginalState,
@@ -506,7 +500,6 @@ terminate(_Reason, #state{
             ok
     end.
 
-%% @hidden
 code_change(_OldVsn, S, _Extra) -> {ok, S}.
 
 %%%============================================================================
@@ -888,8 +881,8 @@ handle_original_breakpoints(Mod, Debugger, backup) ->
 handle_original_breakpoints(Mod, Debugger, restore) ->
     Debugger:remove_module_substitute(meck_util:original_name(Mod)).
 
-%% @doc Export the cover data for `<name>_meck_original' and modify
-%% the data so it can be imported under `<name>'.
+%% Export the cover data for `<name>_meck_original` and modify
+%% the data so it can be imported under `<name>`.
 export_original_cover(Mod, {_, Bin}) when is_binary(Bin) ->
     OriginalMod = meck_util:original_name(Mod),
     BackupCover = meck_cover:dump_coverdata(OriginalMod),

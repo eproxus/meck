@@ -7,8 +7,17 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- Embed documentation in compiled BEAM files for Erlang shell help (`h(meck)`)
+
 ### Changed
 
+- Require Erlang/OTP 27.0 or later to compile Meck
+
+  Support for Erlang/OTP 25 and 26 was dropped in earlier releases, and
+  compilation on those versions is no longer possible. Projects on OTP 25 or 26
+  should stay on `1.2.x`.
 - Remove the ineffective process link on mocks created implicitly by
   `meck:expect/3,4` and document that they must be unloaded explicitly with
   `meck:unload/0,1`

@@ -52,7 +52,8 @@ Include tests covering any new feature.
 - Format Erlang files and `mise.toml` with `mise run format` (`erlfmt` with an
   80-character line limit and `mise fmt`).
 - Export functions one by one in separate `-export` attributes.
-- Document added or changed external API functions via EDoc.
+- Document added or changed external API functions with `-doc` attributes in
+  Markdown.
 - Add type specifications where appropriate.
 - Run `mise run verify` and `mise run test` before submitting.
 

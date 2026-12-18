@@ -12,9 +12,9 @@
 %%% limitations under the License.
 %%%============================================================================
 
-%%% @private
-%%% @doc Contains utility functions that used around other meck modules.
+%%% Contains utility functions that used around other meck modules.
 -module(meck_util).
+-moduledoc false.
 
 %% API
 -export_type([match_spec_item/0]).

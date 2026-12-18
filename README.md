@@ -170,7 +170,7 @@ rebar3 eunit
 Documentation can be generated through the use of the following command:
 
 ```sh
-rebar3 edoc
+rebar3 ex_doc
 ```
 
 ### Test Output

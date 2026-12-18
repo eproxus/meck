@@ -12,10 +12,10 @@
 %%% limitations under the License.
 %%%============================================================================
 
-%%% @private
-%%% @doc Implements code generation for mocked module and also contains code
+%%% Implements code generation for mocked module and also contains code
 %%% pieces that are called in the generated module context.
 -module(meck_code_gen).
+-moduledoc false.
 
 %% API
 -export([to_forms/2]).
@@ -203,7 +203,6 @@ list([H | T]) -> {cons, ?LINE, H, list(T)}.
 % elp:ignore W0023 (atoms_exhaustion)
 var_name(A) -> list_to_atom("A" ++ integer_to_list(A)).
 
-%% @hidden
 -spec exec(CallerPid :: pid(), Mod :: atom(), Func :: atom(), Args :: [any()]) ->
     Result :: any().
 exec(Pid, Mod, Func, Args) ->
