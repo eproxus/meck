@@ -438,6 +438,8 @@ handle_call(
             },
             {noreply, S#state{trackers = [Tracker | Trackers]}}
     end;
+handle_call(reset, _From, S = #state{history = undefined}) ->
+    {reply, ok, S};
 handle_call(reset, _From, S) ->
     {reply, ok, S#state{history = []}};
 handle_call(validate, _From, S) ->

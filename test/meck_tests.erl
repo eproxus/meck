@@ -2189,6 +2189,50 @@ expects_passthrough_(Mod) ->
     ),
     ?assertEqual([{Mod, test, 2}], meck:expects(Mod, true)).
 
+meck_no_history_test_() ->
+    {foreach, fun setup_no_history/0, fun teardown/1, [
+        {with, [T]}
+     || T <- [
+            fun no_history_queries_/1,
+            fun no_history_wait_past_call_/1,
+            fun no_history_reset_/1
+        ]
+    ]}.
+
+setup_no_history() ->
+    ok = meck:new(meck_test_module, [non_strict, no_history]),
+    meck_test_module.
+
+no_history_queries_(Mod) ->
+    ok = meck:expect(Mod, c, 2, ok),
+    ok = Mod:c(1, 2),
+    ?assertEqual(false, meck:called(Mod, c, [1, 2])),
+    ?assertEqual(false, meck:called(Mod, c, [1, 2], self())),
+    ?assertEqual(0, meck:num_calls(Mod, c, [1, 2])),
+    ?assertEqual(0, meck:num_calls(Mod, c, [1, 2], self())),
+    ?assertEqual([], meck:history(Mod)),
+    ?assertEqual([], meck:history(Mod, self())),
+    ?assertError(not_found, meck:capture(first, Mod, c, [1, 2], 1)),
+    ?assertError(not_found, meck:capture(first, Mod, c, [1, 2], 1, self())),
+    ?assert(meck:validate(Mod)).
+
+no_history_wait_past_call_(Mod) ->
+    ok = meck:expect(Mod, a, 0, ok),
+    ok = Mod:a(),
+    ?assertError(timeout, meck:wait(Mod, a, [], 0)),
+    ?assertEqual(ok, meck:wait(0, Mod, a, [], self(), 0)),
+    ?assert(lists:member(Mod, meck:mocked())),
+    ?assert(meck:validate(Mod)).
+
+no_history_reset_(Mod) ->
+    ok = meck:expect(Mod, a, 0, ok),
+    ok = Mod:a(),
+    ?assertEqual(ok, meck:reset(Mod)),
+    ok = Mod:a(),
+    ?assertEqual([], meck:history(Mod)),
+    ?assertEqual(false, meck:called(Mod, a, [])),
+    ?assert(meck:validate(Mod)).
+
 %%=============================================================================
 %% Internal Functions
 %%=============================================================================

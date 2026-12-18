@@ -193,7 +193,18 @@ new(Mod) when is_list(Mod) ->
 %%       non-default, garbage collection options.</dd>
 %%
 %%   <dt>`no_history'</dt>
-%%   <dd>Do not store history of meck calls.</dd>
+%%   <dd>Do not store history of meck calls. With this option enabled:
+%%     <ul>
+%%       <li>{@link history/1} and {@link history/2} return `[]'</li>
+%%       <li>{@link called/3} and {@link called/4} return `false'</li>
+%%       <li>{@link num_calls/3} and {@link num_calls/4} return `0'</li>
+%%       <li>{@link capture/5} and {@link capture/6} fail with
+%%           `error:not_found'</li>
+%%       <li>{@link wait/4}, {@link wait/5}, and {@link wait/6} only count
+%%           calls made after waiting starts</li>
+%%       <li>{@link reset/1} leaves `no_history' enabled</li>
+%%     </ul>
+%%   </dd>
 %%
 %%   <dt>`non_strict'</dt>
 %%   <dd>A mock created with this option will allow setting expectations on
@@ -580,6 +591,9 @@ num_calls(Mod, OptFun, OptArgsSpec, OptPid) ->
 %% latter. If a matching call has already occurred, then the function returns
 %% `ok' immediately.
 %%
+%% On a mock created with `no_history', only calls made after `wait' starts are
+%% counted.
+%%
 %% @equiv wait(1, Mod, OptFunc, OptArgsSpec, '_', Timeout)
 -spec wait(Mod, OptFunc, OptArgsSpec, Timeout) -> ok when
     Mod :: atom(),
@@ -597,6 +611,9 @@ wait(Mod, OptFunc, OptArgsSpec, Timeout) ->
 %% {@link reset/1} on the mock or from the mock creation, whichever occurred
 %% latter. If `Times' number of matching calls has already occurred, then the
 %% function returns `ok' immediately.
+%%
+%% On a mock created with `no_history', only calls made after `wait' starts are
+%% counted.
 %%
 %% @equiv wait(Times, Mod, OptFunc, OptArgsSpec, '_', Timeout)
 -spec wait(Times, Mod, OptFunc, OptArgsSpec, Timeout) -> ok when
@@ -616,6 +633,9 @@ wait(Times, Mod, OptFunc, OptArgsSpec, Timeout) ->
 %% {@link reset/1} on the mock or from the mock creation, whichever occurred
 %% latter. If `Times' number of matching call has already occurred, then the
 %% function returns `ok' immediately.
+%%
+%% On a mock created with `no_history', only calls made after `wait' starts are
+%% counted.
 -spec wait(Times, Mod, OptFunc, OptArgsSpec, OptCallerPid, Timeout) -> ok when
     Times :: pos_integer(),
     Mod :: atom(),
@@ -637,6 +657,9 @@ wait(Times, Mod, OptFunc, OptArgsSpec, OptCallerPid, Timeout) when
 %% This function will erase all calls made heretofore from the history of the
 %% specified modules. It is intended to prevent cluttering of test results with
 %% calls to mocked modules made during the test setup phase.
+%%
+%% On a mock created with `no_history', this function has no effect and leaves
+%% history disabled.
 -spec reset(Mods) -> ok when
     Mods :: Mod | [Mod],
     Mod :: atom().

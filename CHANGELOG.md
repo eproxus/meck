@@ -7,7 +7,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
-*None*.
+### Fixed
+
+- Keep `no_history` enabled when calling `meck:reset/1` and document
+  `no_history` behavior for history functions and `meck:wait/4,5,6`
 
 ## [1.2.3] - 2026-12-18
 
