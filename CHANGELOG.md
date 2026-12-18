@@ -9,6 +9,9 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ### Fixed
 
+- Allow `unstick` option on non-existing modules with `non_strict` and raise
+  `undefined_module` instead of crashing when `non_strict` is omitted
+  ([\#255](https://github.com/eproxus/meck/issues/255))
 - Preserve and restore distributed `cover` state when mocking modules on remote
   nodes ([\#248](https://github.com/eproxus/meck/issues/248))
 

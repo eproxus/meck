@@ -296,13 +296,7 @@ init([Mod, Options]) ->
     Restore = code:is_loaded(Mod) =/= false,
     Exports = normal_exports(Mod),
     WasSticky =
-        case proplists:get_bool(unstick, Options) of
-            true ->
-                {module, Mod} = code:ensure_loaded(Mod),
-                unstick_original(Mod);
-            _ ->
-                false
-        end,
+        proplists:get_bool(unstick, Options) andalso unstick_original(Mod),
     NoPassCover = proplists:get_bool(no_passthrough_cover, Options),
     MergeExpects = proplists:get_bool(merge_expects, Options),
     EnableOnLoad = proplists:get_bool(enable_on_load, Options),
@@ -932,7 +926,11 @@ export_original_cover(Mod, {_, Bin}) when is_binary(Bin) ->
 export_original_cover(_, _) ->
     undefined.
 
-unstick_original(Module) -> unstick_original(Module, code:is_sticky(Module)).
+unstick_original(Module) ->
+    case code:ensure_loaded(Module) of
+        {module, Module} -> unstick_original(Module, code:is_sticky(Module));
+        {error, _} -> false
+    end.
 
 unstick_original(Module, true) -> code:unstick_mod(Module);
 unstick_original(_, _) -> false.
