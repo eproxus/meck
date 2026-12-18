@@ -1278,6 +1278,48 @@ cover_test() ->
     run_mock_no_cover_file(meck_test_module),
     {ok, {meck_test_module, {3, 0}}} = cover:analyze(meck_test_module, module).
 
+%% Verify that mocking a cover-compiled module multiple times preserves
+%% cumulative coverage without adding entries to `cover:imported_modules/0`.
+cover_multiple_mocks_test() ->
+    {ok, _} = cover:compile(test_file(meck_test_module, ".erl")),
+    %% Pre-mock call: 1 call recorded in live counters.
+    a = meck_test_module:a(),
+    ?assertEqual(
+        {ok, {meck_test_module, 1}},
+        cover:analyze(meck_test_module, calls, module)
+    ),
+    %% First mock/unload cycle: passthrough call to b/0 brings total to 2.
+    ok = meck:new(meck_test_module, [passthrough]),
+    ok = meck:expect(meck_test_module, a, fun() -> c end),
+    ?assertEqual(c, meck_test_module:a()),
+    ?assertEqual(b, meck_test_module:b()),
+    ok = meck:unload(meck_test_module),
+    Imported1 = cover:imported_modules(),
+    true = is_list(Imported1),
+    ?assertNot(lists:member(meck_test_module, Imported1)),
+    ?assertEqual(
+        {ok, {meck_test_module, 2}},
+        cover:analyze(meck_test_module, calls, module)
+    ),
+    %% Second mock/unload cycle: verify previously restored counts survive
+    %% another snapshot/restore and combine with the new passthrough call.
+    ok = meck:new(meck_test_module, [passthrough]),
+    ok = meck:expect(meck_test_module, b, fun() -> d end),
+    ?assertEqual(d, meck_test_module:b()),
+    ?assertEqual({1, 2}, meck_test_module:c(1, 2)),
+    ok = meck:unload(meck_test_module),
+    Imported2 = cover:imported_modules(),
+    true = is_list(Imported2),
+    ?assertNot(lists:member(meck_test_module, Imported2)),
+    ?assertEqual(
+        {ok, {meck_test_module, {3, 0}}},
+        cover:analyze(meck_test_module, module)
+    ),
+    ?assertEqual(
+        {ok, {meck_test_module, 3}},
+        cover:analyze(meck_test_module, calls, module)
+    ).
+
 cover_options_test_() ->
     {foreach, fun compile_options_setup/0, fun compile_options_teardown/1, [
         {with, [T]}
@@ -1618,7 +1660,9 @@ remote_meck_test_() ->
      || T <- [
             fun remote_meck_/1,
             fun remote_meck_cover_/1,
-            fun remote_meck_cover_unload_/1
+            fun remote_meck_cover_unload_/1,
+            fun cover_eunit_multiple_mocks_/1,
+            fun cover_eunit_group_leader_/1
         ]
     ]}.
 
@@ -1689,6 +1733,48 @@ remote_meck_cover_unload_({_StartedDist, _Pid, Node, Mod}) ->
         ?assertEqual({ok, {Mod, {2, 1}}}, cover:analyze(Mod, module))
     after
         _ = cover:stop([Node]),
+        _ = file:delete(Filename)
+    end.
+
+cover_eunit_multiple_mocks_({_StartedDist, _Pid, Node, Mod}) ->
+    Tests = [
+        fun() ->
+            {ok, Mod} = cover:compile_beam(Mod),
+            ok = meck:new(Mod),
+            ok = meck:expect(Mod, a, fun() -> mocked end),
+            ok = meck:unload(Mod)
+        end,
+        fun() ->
+            ok = meck:new(Mod),
+            ok = meck:expect(Mod, a, fun() -> mocked end),
+            ok = meck:unload(Mod)
+        end
+    ],
+    ?assertEqual(ok, rpc:call(Node, eunit, test, [Tests])).
+
+cover_eunit_group_leader_({_StartedDist, _Pid, Node, Mod}) ->
+    Filename =
+        lists:flatten(
+            io_lib:format(
+                "tmp_gl_~b_~p.coverdata",
+                [rand:uniform(100_000), Mod]
+            )
+        ),
+    Tests = [
+        fun() ->
+            ok = meck:new(Mod),
+            ok = meck:unload(Mod)
+        end,
+        fun() ->
+            {ok, Mod} = cover:compile_beam(Mod),
+            ok = cover:export(Filename, Mod),
+            ok = cover:import(Filename),
+            {ok, Mod} = cover:compile_beam(Mod)
+        end
+    ],
+    try
+        ?assertEqual(ok, rpc:call(Node, eunit, test, [Tests]))
+    after
         _ = file:delete(Filename)
     end.
 

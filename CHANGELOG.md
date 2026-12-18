@@ -26,6 +26,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 - Keep `no_history` enabled when calling `meck:reset/1` and document
   `no_history` behavior for history functions and `meck:wait/4,5,6`
+- Restore `cover` data in memory instead of via temporary `.coverdata` files
+  and start `cover` under a persistent group leader, preventing crashes and
+  spurious warnings when mocking a covered module multiple times in EUnit
+  ([\#203](https://github.com/eproxus/meck/issues/203))
 
 ## [1.2.3] - 2026-12-18
 

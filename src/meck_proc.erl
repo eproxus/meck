@@ -97,7 +97,8 @@
 -type action() :: backup | restore.
 -type cover_state() ::
     false
-    | {local, File :: string(), Data :: string(), CompileOptions :: [any()]}
+    | {local, File :: string(), Data :: meck_cover:cover_data(),
+        CompileOptions :: [any()]}
     | {remote, binary()}.
 -type request() ::
     {get_result_spec, Func :: atom(), Args :: [any()]}
@@ -485,7 +486,7 @@ terminate(_Reason, #state{
     was_sticky = WasSticky,
     restore = Restore
 }) ->
-    BackupCover = export_original_cover(Mod, OriginalState),
+    BackupCover = snapshot_original_cover(Mod, OriginalState),
     cleanup(Mod, OriginalState),
     try_handle_original_breakpoints(Mod, ?DEBUGGER, restore),
     restore_original(Mod, OriginalState, WasSticky, BackupCover),
@@ -601,7 +602,7 @@ get_cover_state(Mod) ->
 get_cover_state(Mod, MainNode) when MainNode =:= node() ->
     case cover:is_compiled(Mod) of
         {file, File} ->
-            OriginalCover = meck_cover:dump_coverdata(Mod),
+            OriginalCover = meck_cover:snapshot(Mod),
             CompileOptions =
                 try
                     meck_code:compile_options(meck_code:beam_file(Mod))
@@ -625,6 +626,23 @@ get_cover_state(Mod, MainNode) when is_atom(MainNode) ->
 
 -spec start_cover() -> ok.
 start_cover() ->
+    case {whereis(cover_server), whereis(user)} of
+        {Pid, _} when is_pid(Pid) ->
+            ok;
+        {undefined, GL} when is_pid(GL) ->
+            OldGL = group_leader(),
+            true = group_leader(GL, self()),
+            try
+                do_start_cover()
+            after
+                true = group_leader(OldGL, self())
+            end;
+        {undefined, undefined} ->
+            do_start_cover()
+    end.
+
+-spec do_start_cover() -> ok.
+do_start_cover() ->
     case cover:start() of
         {ok, _} -> ok;
         {error, {already_started, _}} -> ok
@@ -847,17 +865,8 @@ restore_original(
                 cover:compile_beam(File)
         end,
     restick_original(Mod, WasSticky),
-    if
-        BackupCover =/= undefined ->
-            %% Import the cover data for `<name>_meck_original' but since it was
-            %% modified by `export_original_cover' it will count towards `<name>'.
-            ok = cover:import(BackupCover),
-            ok = file:delete(BackupCover);
-        true ->
-            ok
-    end,
-    ok = cover:import(OriginalCover),
-    ok = file:delete(OriginalCover),
+    ok = meck_cover:restore(Mod, BackupCover),
+    ok = meck_cover:restore(Mod, OriginalCover),
     ok.
 
 -spec try_handle_original_breakpoints(
@@ -881,15 +890,14 @@ handle_original_breakpoints(Mod, Debugger, backup) ->
 handle_original_breakpoints(Mod, Debugger, restore) ->
     Debugger:remove_module_substitute(meck_util:original_name(Mod)).
 
-%% Export the cover data for `<name>_meck_original` and modify
-%% the data so it can be imported under `<name>`.
-export_original_cover(Mod, {_, Bin}) when is_binary(Bin) ->
-    OriginalMod = meck_util:original_name(Mod),
-    BackupCover = meck_cover:dump_coverdata(OriginalMod),
-    ok = meck_cover:rename_module(BackupCover, Mod),
-    BackupCover;
-export_original_cover(_, _) ->
-    undefined.
+%% Snapshot the cover data for `<name>_meck_original` so it can be restored
+%% under `<name>`.
+-spec snapshot_original_cover(module(), {cover_state(), term()}) ->
+    meck_cover:cover_data().
+snapshot_original_cover(Mod, {_, Bin}) when is_binary(Bin) ->
+    meck_cover:snapshot(meck_util:original_name(Mod));
+snapshot_original_cover(_, _) ->
+    [].
 
 unstick_original(Module) ->
     case code:ensure_loaded(Module) of

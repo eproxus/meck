@@ -19,17 +19,21 @@
 
 %% Interface exports
 -export([compile_beam/2]).
--export([rename_module/2]).
--export([dump_coverdata/1]).
+-export([snapshot/1]).
+-export([restore/2]).
 -export([backup_remote/2]).
 
-%% cover:compile_beams/1, cover:get_term/1 and cover:write/2 are private
-%% functions of cover, exported at runtime by alter_cover/0.
+-export_type([cover_data/0]).
+
+-type cover_data() :: [{tuple(), non_neg_integer()}].
+
+-define(COLLECTION_TABLE, cover_collected_remote_data_table).
+
+%% cover:compile_beams/1 is a private function of cover, exported at runtime
+%% by alter_cover/0.
 -ignore_xref({cover, compile_beams, 1}).
--ignore_xref({cover, get_term, 1}).
--ignore_xref({cover, write, 2}).
 % elp:ignore W0048 (no_dialyzer_attribute)
--dialyzer({no_missing_calls, [alter_cover/0, get_terms/2, write_term/1]}).
+-dialyzer({no_missing_calls, [alter_cover/0]}).
 
 %%=============================================================================
 %% Interface exports
@@ -40,21 +44,29 @@ compile_beam(OriginalMod, Bin) ->
     CompileBeams = alter_cover(),
     [{ok, _}] = CompileBeams([{OriginalMod, Bin}]).
 
-%% Given a cover file `File` exported by `cover:export` overwrite
-%% the module name with `Name`.
-rename_module(File, Name) ->
-    NewTerms = change_cover_mod_name(read_cover_file(File), Name),
-    write_terms(File, NewTerms),
-    ok.
+%% Flush and snapshot coverage counters for `Mod` from cover's collection table.
+-spec snapshot(module()) -> cover_data().
+snapshot(Mod) ->
+    case cover:analyse(Mod, calls, module) of
+        {ok, _} ->
+            ets:match_object(
+                ?COLLECTION_TABLE, {{bump, Mod, '_', '_', '_', '_'}, '_'}
+            );
+        {error, _} ->
+            []
+    end.
 
-%% Dump cover data for `Mod` into a .coverdata file in the current
-%% directory. Return the absolute path to the backup file.
-dump_coverdata(Mod) ->
-    {ok, CWD} = file:get_cwd(),
-    File = lists:concat([Mod, ".", os:getpid(), ".coverdata"]),
-    Path = filename:join(CWD, File),
-    ok = cover:export(Path, Mod),
-    Path.
+%% Restore previously snapshotted coverage counters under `Mod` without
+%% polluting cover's imported-files state.
+-spec restore(module(), cover_data()) -> ok.
+restore(Mod, CoverData) ->
+    lists:foreach(
+        fun({Bump, Val}) ->
+            Key = setelement(2, Bump, Mod),
+            _ = ets:update_counter(?COLLECTION_TABLE, Key, {2, Val}, {Key, 0})
+        end,
+        CoverData
+    ).
 
 %% Flush coverage on this node to `MainNode` and return the cover-compiled
 %% BEAM binary for `Mod` from `MainNode`.
@@ -74,15 +86,8 @@ backup_remote(Mod, MainNode) ->
 %% Internal functions
 %%=============================================================================
 
-%% Alter the cover BEAM module to export some of its private
-%% functions. This is done for two reasons:
-%%
-%% 1. Meck needs to alter the export analysis data on disk and
-%% therefore needs to understand this format. This is why `get_term`
-%% and `write` are exposed.
-%%
-%% 2. In order to avoid creating temporary files meck needs direct
-%% access to `compile_beams/1` which allows passing a binary.
+%% Alter the cover BEAM module to export `compile_beams/1`, which allows
+%% passing a binary directly without creating temporary files.
 alter_cover() ->
     case lists:member({compile_beams, 1}, cover:module_info(exports)) of
         true ->
@@ -90,56 +95,10 @@ alter_cover() ->
         false ->
             Beam = meck_code:beam_file(cover),
             AbsCode = meck_code:abstract_code(Beam),
-            Exports = [{compile_beams, 1}, {get_term, 1}, {write, 2}],
+            Exports = [{compile_beams, 1}],
             AbsCode2 = meck_code:add_exports(Exports, AbsCode),
             _Bin = meck_code:compile_and_load_forms(AbsCode2),
             ok
     end,
     % elp:ignore W0026 (unexported_function)
     fun cover:compile_beams/1.
-
-change_cover_mod_name(CoverTerms, Name) ->
-    {_, Terms} = lists:foldl(fun change_name_in_term/2, {Name, []}, CoverTerms),
-    Terms.
-
-change_name_in_term({file, Mod, File}, {Name, Terms}) ->
-    Term2 = {file, Name, replace_string(File, Mod, Name)},
-    {Name, [Term2 | Terms]};
-change_name_in_term({Bump = {bump, _, _, _, _, _}, _} = Term, {Name, Terms}) ->
-    Bump2 = setelement(2, Bump, Name),
-    Term2 = setelement(1, Term, Bump2),
-    {Name, [Term2 | Terms]};
-change_name_in_term({_Mod, Clauses}, {Name, Terms}) ->
-    Clauses2 = lists:foldl(fun change_name_in_clause/2, {Name, []}, Clauses),
-    Term2 = {Name, Clauses2},
-    {Name, [Term2 | Terms]}.
-
-change_name_in_clause(Clause, {Name, NewClauses}) ->
-    {Name, [setelement(1, Clause, Name) | NewClauses]}.
-
-replace_string(File, Old, New) ->
-    Old2 = atom_to_list(Old),
-    New2 = atom_to_list(New),
-    re:replace(File, Old2, New2, [{return, list}]).
-
-read_cover_file(File) ->
-    {ok, Fd} = file:open(File, [read, binary, raw]),
-    Terms = get_terms(Fd, []),
-    ok = file:close(Fd),
-    Terms.
-
-get_terms(Fd, Terms) ->
-    % elp:ignore W0026 (unexported_function)
-    case cover:get_term(Fd) of
-        eof -> Terms;
-        Term -> get_terms(Fd, [Term | Terms])
-    end.
-
-write_terms(File, Terms) ->
-    {ok, Fd} = file:open(File, [write, binary, raw]),
-    lists:foreach(write_term(Fd), Terms),
-    ok.
-
-write_term(Fd) ->
-    % elp:ignore W0026 (unexported_function)
-    fun(Term) -> cover:write(Term, Fd) end.
