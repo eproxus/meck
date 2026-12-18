@@ -26,7 +26,7 @@ Search existing [issues](https://github.com/eproxus/meck/issues) first. If a
 similar issue exists, add to the discussion there instead.
 
 Open a new report using the
-[issue template](https://github.com/eproxus/meck/blob/main/.github/ISSUE_TEMPLATE.md).
+[bug report template](https://github.com/eproxus/meck/issues/new?template=bug_report.yml).
 Include Erlang/OTP and Meck versions and steps to reproduce the problem.
 
 If a contribution fixes a bug, include tests that demonstrate the issue and
@@ -40,8 +40,9 @@ Before requesting or implementing a new feature:
   check if it is already in progress or rejected.
 - Verify the behavior on the latest release or `main`.
 
-Open an [issue](https://github.com/eproxus/meck/issues) with the motivation, an
-example use case, and why the feature belongs in Meck.
+Open a
+[feature request](https://github.com/eproxus/meck/issues/new?template=feature_request.yml)
+with the motivation, an example use case, and why the feature belongs in Meck.
 
 Include tests covering any new feature.
 

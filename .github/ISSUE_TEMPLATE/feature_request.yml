@@ -1,0 +1,45 @@
+---
+name: Feature request
+description: Suggest a new feature or improvement for Meck.
+labels:
+  - enhancement
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched open and closed issues for duplicates.
+          required: true
+        - label: I have verified the behavior on the latest release or main.
+          required: true
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Motivation
+      description: Describe the problem or limitation this feature addresses.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: >-
+        Describe the desired API or behavior, with an example use case.
+    validations:
+      required: true
+  - type: textarea
+    id: fit
+    attributes:
+      label: Why this belongs in Meck
+      description: >-
+        Explain why this should be part of Meck rather than user code.
+    validations:
+      required: false
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe any workarounds or alternative designs considered.
+    validations:
+      required: false

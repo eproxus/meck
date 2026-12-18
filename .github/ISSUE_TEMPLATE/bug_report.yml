@@ -1,0 +1,70 @@
+---
+name: Bug report
+description: Report a bug or unexpected behavior in Meck.
+labels:
+  - bug
+body:
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched open and closed issues for duplicates.
+          required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Short description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Minimal steps or code to reproduce the issue.
+      placeholder: |
+        1. Create a mock with meck:new(...)
+        2. Call ...
+        3. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should happen instead.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed behavior
+      description: What actually happened, including errors or stack traces.
+    validations:
+      required: true
+  - type: input
+    id: meck_version
+    attributes:
+      label: Meck version
+      description: Release version or commit hash.
+      placeholder: e.g. 1.2.3
+    validations:
+      required: true
+  - type: input
+    id: erlang_version
+    attributes:
+      label: Erlang/OTP version
+      description: Erlang/OTP release version.
+      placeholder: e.g. 27.3
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Additional context
+      description: >-
+        OS, build tool, test framework, related issues, or other relevant
+        details.
+    validations:
+      required: false

@@ -1,0 +1,9 @@
+---
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions
+    url: https://github.com/eproxus/meck/discussions
+    about: Ask questions and discuss usage with the community.
+  - name: Meck Documentation (HexDocs)
+    url: https://hexdocs.pm/meck
+    about: Read the API reference and user guide.
