@@ -1096,7 +1096,9 @@ merge_expects_passthrough_test() ->
 
 undefined_module_test() ->
     %% When/Then
-    ?assertError({{undefined_module, blah}, _}, meck:new(blah, [no_link])).
+    silence_meck_crash_reports(fun() ->
+        ?assertError({{undefined_module, blah}, _}, meck:new(blah, [no_link]))
+    end).
 
 undefined_function_test() ->
     %% Given
@@ -1175,10 +1177,12 @@ passthrough_with_no_object_code_test() ->
         """,
         #{load_from => disk},
         fun(Mod) ->
-            ?assertError(
-                {abstract_code_not_found, Mod},
-                meck:new(Mod, [passthrough, no_link])
-            )
+            silence_meck_crash_reports(fun() ->
+                ?assertError(
+                    {abstract_code_not_found, Mod},
+                    meck:new(Mod, [passthrough, no_link])
+                )
+            end)
         end
     ).
 
@@ -1501,10 +1505,10 @@ unload_when_crashed_test() ->
     Pid = whereis(SaltedName),
     true = is_pid(Pid),
     unlink(Pid),
-    error_logger:tty(false),
-    exit(Pid, expected_test_exit),
-    timer:sleep(100),
-    error_logger:tty(true),
+    silence_meck_crash_reports(fun() ->
+        exit(Pid, expected_test_exit),
+        timer:sleep(100)
+    end),
     ?assertEqual(undefined, whereis(SaltedName)),
     ?assertEqual(false, code:is_loaded(mymod)).
 
@@ -1550,10 +1554,12 @@ atomic_unload_test() ->
 %% Exception is thrown when you run expect on a non-existing (and not yet
 %% mocked) module.
 expect_without_new_test() ->
-    ?assertError(
-        {not_mocked, othermod},
-        meck:expect(othermod, test, fun() -> ok end)
-    ).
+    silence_meck_crash_reports(fun() ->
+        ?assertError(
+            {not_mocked, othermod},
+            meck:expect(othermod, test, fun() -> ok end)
+        )
+    end).
 
 history_passthrough_test() ->
     ok = meck:new(meck_test_module, [passthrough]),
@@ -1848,9 +1854,23 @@ can_mock_sticky_module_not_yet_loaded_({Mod, _}) ->
     ?assert(code:is_sticky(Mod)).
 
 cannot_mock_sticky_module_without_unstick_({Mod, _}) ->
-    error_logger:tty(false),
-    ?assertError({module_is_sticky, Mod}, meck:new(Mod, [no_link])),
-    error_logger:tty(true).
+    FilterSticky = fun
+        (
+            #{
+                msg :=
+                    {"Can't load module '~w' that resides in sticky dir\n", [M]}
+            },
+            _Extra
+        ) when M =:= Mod ->
+            stop;
+        (_Event, _Extra) ->
+            ignore
+    end,
+    silence_meck_crash_reports(fun() ->
+        with_log_filter(meck_sticky_log_filter, FilterSticky, fun() ->
+            ?assertError({module_is_sticky, Mod}, meck:new(Mod, [no_link]))
+        end)
+    end).
 
 can_mock_non_sticky_module_test() ->
     ?assertNot(code:is_sticky(meck_test_module)),
@@ -1869,10 +1889,12 @@ unstick_non_strict_non_existing_module_test() ->
 
 unstick_undefined_module_test() ->
     Mod = unstick_undefined_mod,
-    ?assertError(
-        {{undefined_module, Mod}, _},
-        meck:new(Mod, [unstick, no_link])
-    ).
+    silence_meck_crash_reports(fun() ->
+        ?assertError(
+            {{undefined_module, Mod}, _},
+            meck:new(Mod, [unstick, no_link])
+        )
+    end).
 
 unstick_non_strict_sticky_module_test() ->
     code:stick_mod(meck_test_module),
@@ -2145,91 +2167,91 @@ wait_no_history_test() ->
     meck:unload().
 
 wait_for_the_same_pattern_on_different_processes_test() ->
-    error_logger:tty(false),
-    %% Given
-    meck:new(test, [non_strict]),
-    meck:expect(test, foo, 2, ok),
-    Pid1 = erlang:spawn(fun() ->
-        ?assertMatch(
-            ok,
-            meck:wait(
-                2,
-                test,
-                foo,
-                [1, 2],
-                100
+    silence_meck_crash_reports(fun() ->
+        %% Given
+        meck:new(test, [non_strict]),
+        meck:expect(test, foo, 2, ok),
+        Pid1 = erlang:spawn(fun() ->
+            ?assertMatch(
+                ok,
+                meck:wait(
+                    2,
+                    test,
+                    foo,
+                    [1, 2],
+                    100
+                )
             )
-        )
-    end),
-    MonitorRef1 = erlang:monitor(process, Pid1),
-    Pid2 = erlang:spawn(fun() ->
-        ?assertMatch(
-            ok,
-            meck:wait(
-                3,
-                test,
-                foo,
-                [1, 2],
-                100
+        end),
+        MonitorRef1 = erlang:monitor(process, Pid1),
+        Pid2 = erlang:spawn(fun() ->
+            ?assertMatch(
+                ok,
+                meck:wait(
+                    3,
+                    test,
+                    foo,
+                    [1, 2],
+                    100
+                )
             )
-        )
-    end),
-    MonitorRef2 = erlang:monitor(process, Pid2),
-    %% When
-    timer:sleep(50),
-    test:foo(1, 2),
-    test:foo(1, 2),
-    %% Then
-    ?assertTerminated(MonitorRef1, normal, 300),
-    ?assertTerminated(MonitorRef2, {timeout, _}, 300),
-    %% Clean
-    meck:unload(),
-    error_logger:tty(true).
+        end),
+        MonitorRef2 = erlang:monitor(process, Pid2),
+        %% When
+        timer:sleep(50),
+        test:foo(1, 2),
+        test:foo(1, 2),
+        %% Then
+        ?assertTerminated(MonitorRef1, normal, 300),
+        ?assertTerminated(MonitorRef2, {timeout, _}, 300),
+        %% Clean
+        meck:unload()
+    end).
 
 wait_for_different_patterns_on_different_processes_test() ->
-    error_logger:tty(false),
-    %% Given
-    meck:new(test, [non_strict]),
-    meck:expect(test, foo, 1, ok),
-    meck:expect(test, bar, 2, ok),
-    Pid1 = erlang:spawn(fun() ->
-        ?assertMatch(
-            ok,
-            meck:wait(
-                2,
-                test,
-                foo,
-                [1],
-                100
+    silence_meck_crash_reports(fun() ->
+        %% Given
+        meck:new(test, [non_strict]),
+        meck:expect(test, foo, 1, ok),
+        meck:expect(test, bar, 2, ok),
+        Pid1 = erlang:spawn(fun() ->
+            ?assertMatch(
+                ok,
+                meck:wait(
+                    2,
+                    test,
+                    foo,
+                    [1],
+                    100
+                )
             )
-        )
-    end),
-    MonitorRef1 = erlang:monitor(process, Pid1),
-    Pid2 = erlang:spawn(fun() ->
-        ?assertMatch(
-            ok,
-            meck:wait(
-                3,
-                test,
-                bar,
-                [1, 2],
-                100
+        end),
+        MonitorRef1 = erlang:monitor(process, Pid1),
+        Pid2 = erlang:spawn(fun() ->
+            ?assertMatch(
+                ok,
+                meck:wait(
+                    3,
+                    test,
+                    bar,
+                    [1, 2],
+                    100
+                )
             )
-        )
-    end),
-    MonitorRef2 = erlang:monitor(process, Pid2),
-    %% When
-    timer:sleep(50),
-    test:bar(1, 2),
-    test:foo(1),
-    test:bar(1, 2),
-    test:bar(1, 2),
-    %% Then
-    ?assertTerminated(MonitorRef1, {timeout, _}, 300),
-    ?assertTerminated(MonitorRef2, normal, 300),
-    %% Clean
-    meck:unload(),
-    error_logger:tty(true).
+        end),
+        MonitorRef2 = erlang:monitor(process, Pid2),
+        %% When
+        timer:sleep(50),
+        test:bar(1, 2),
+        test:foo(1),
+        test:bar(1, 2),
+        test:bar(1, 2),
+        %% Then
+        ?assertTerminated(MonitorRef1, {timeout, _}, 300),
+        ?assertTerminated(MonitorRef2, normal, 300),
+        %% Clean
+        meck:unload()
+    end).
 
 wait_purge_expired_tracker_test() ->
     %% Given
@@ -2496,3 +2518,38 @@ scan_form(Chars, Line) ->
                     eof
             end
     end.
+
+silence_meck_crash_reports(Fun) ->
+    with_log_filter(meck_proc_log_filter, fun filter_meck_proc_log/2, Fun).
+
+with_log_filter(FilterId, FilterFun, Fun) ->
+    ok = logger:add_primary_filter(FilterId, {FilterFun, ok}),
+    try
+        Fun()
+    after
+        ok = logger:remove_primary_filter(FilterId)
+    end.
+
+filter_meck_proc_log(
+    #{
+        msg :=
+            {report, #{report := [[{initial_call, {meck_proc, _, _}} | _] | _]}}
+    },
+    _
+) ->
+    stop;
+filter_meck_proc_log(
+    #{msg := {report, #{label := {gen_server, terminate}, name := Name}}},
+    _
+) when is_atom(Name) ->
+    case lists:suffix("_meck", atom_to_list(Name)) of
+        true -> stop;
+        false -> ignore
+    end;
+filter_meck_proc_log(
+    #{msg := {_, [_, {_, [{meck_proc, _, _, _} | _]}]}},
+    _
+) ->
+    stop;
+filter_meck_proc_log(_, _) ->
+    ignore.
