@@ -1623,7 +1623,7 @@ remote_meck_test_() ->
 
 remote_setup() ->
     BasePeerOpts = #{
-        name => meck_remote_test,
+        name => peer:random_name(meck_remote_test),
         args => ["-pa", test_dir()]
     },
     {StartedDist, PeerOpts} =
