@@ -1,98 +1,82 @@
 # Contributing to Meck
 
-:+1::tada: First off, thanks for taking the time to contribute! :tada::+1:
+1. [License](#license)
+2. [Code of Conduct](#code-of-conduct)
+3. [Reporting a bug](#reporting-a-bug)
+4. [Requesting or implementing a feature](#requesting-or-implementing-a-feature)
+5. [Submitting your changes](#submitting-your-changes)
+    1. [Code style](#code-style)
+    2. [Committing your changes](#committing-your-changes)
+    3. [Pull requests and branching](#pull-requests-and-branching)
+    4. [Credits](#credits)
 
-The following is a set of guidelines for contributing to Meck. These are just
-guidelines, not rules, use your best judgment and feel free to propose changes
-to this document in a pull request.
+## License
 
-## What should I know before I get started?
+Meck is licensed under the [Apache License 2.0](LICENSE).
 
-### Code of Conduct
+## Code of Conduct
 
 This project adheres to the Contributor Covenant
-[code of conduct](CODE_OF_CONDUCT.md). By participating, you are expected to
-uphold this code. Please report unacceptable behavior to
-[meck at alind dot io].
+[code of conduct](CODE_OF_CONDUCT.md). Report unacceptable behavior to
+`meck at alind dot io`.
 
-## How Can I Contribute?
+## Reporting a bug
 
-You can:
+Search existing [issues](https://github.com/eproxus/meck/issues) first. If a
+similar issue exists, add to the discussion there instead.
 
-* Submit an issue (see [Reporting Bugs](#reporting-bugs))
-* Suggest an enhancement (see [Suggesting Enhancements](#suggesting-enhancements))
-* Submit a pull request (see [Pull Requests](#pull-requests))
+Open a new report using the
+[issue template](https://github.com/eproxus/meck/blob/main/.github/ISSUE_TEMPLATE.md).
+Include Erlang/OTP and Meck versions and steps to reproduce the problem.
 
-### Your First Contribution
+If a contribution fixes a bug, include tests that demonstrate the issue and
+prevent regressions.
 
-If you want to contribute with documentation, wiki pages, examples, code or
-tests and are unsure of how to start, just open an issue to start a discussion.
-It could be a proposal, a question for support or further direction or any
-other feedback you might have.
+## Requesting or implementing a feature
 
-### Reporting Bugs
+Before requesting or implementing a new feature:
 
-Submitting a good bug report will help identifying, debugging and solving an
-issue.
+- Search open and closed [issues](https://github.com/eproxus/meck/issues) to
+  check if it is already in progress or rejected.
+- Verify the behavior on the latest release or `main`.
 
-Please check first if any similar issues have already been reported. If so,
-add to the discussion by commenting on one of those instead.
+Open an [issue](https://github.com/eproxus/meck/issues) with the motivation, an
+example use case, and why the feature belongs in Meck.
 
-When you're ready to submit a bug report you can use the
-[bug report template][issue-template] defined in the project (it's
-automatically used whenever you create a new issue on GitHub). Make sure to
-fill in which versions you are using and instructions of how to reproduce the
-problem.
+Include tests covering any new feature.
 
-[issue-template]: https://github.com/eproxus/meck/blob/master/.github/ISSUE_TEMPLATE.md
+## Submitting your changes
 
-### Suggesting Enhancements
+### Code style
 
-Suggesting enhancements doesn't have to be as structured as a bug report, but
-should still contain the motivation for the enhancement, an example use case
-and some reasoning why this enhancement should go into Meck itself (reasons it
-should not might include that it works as an external library, that it is more
-test framework related than mocking related etc.)
+- Keep lines at most 80 characters long.
+- Export functions one by one in separate `-export` attributes.
+- Document added or changed external API functions via EDoc.
+- Add type specifications where appropriate.
+- Run `mise run verify` and `mise run test` before submitting.
 
-### Pull Requests
+### Committing your changes
 
-Pull requests really appreciated. To increase the chance of getting your code
-merged, make sure the pull request is small and well structured. You should
-prepare your pull request to try to meet the following guidelines where it
-makes sense:
+Merging to `main` is usually preceded by a squash.
 
-1. Squash all changes into one commit. If you have many independent changes,
-   submit each in its own pull request.
-2. Document any external API functions changed or added via EDoc.
-3. Run the existing tests to make sure you didn't break anything.
-4. Add working tests that illustrate and cover the changes, or detects an issue
-   to be fixed. A good example is to create a failing test case that exposes
-   the issue you are trying to fix, before fixing it.
-5. Make sure the code and commit follow the [style guides](#styleguides).
-6. (Optional) Add type specifications and run Dialyzer where it makes sense.
+Commit messages and pull request titles must follow
+[Conventional Commits](https://www.conventionalcommits.org) (for example
+`feat:`, `fix:`, `docs:`, `test:`, `chore:`). Keep the subject line within 50
+characters, in imperative mood, without a trailing period.
 
-## Styleguides
+Wrap body lines at 72 characters and explain why the change was made.
 
-### Commit Messages
+Update [CHANGELOG.md](CHANGELOG.md) under `## [Unreleased]` in the same commit
+as code changes such as features or fixes.
 
-Commit messages should be limited to 50 characters without a period on the
-subject line and be written in imperative mood.
+### Pull requests and branching
 
-Longer explanations should be in the body, two lines below the message, wrapped
-at 72 characters.
+Keep pull requests small and focused on one change.
 
-See [How to Write a Git Commit Message](http://chris.beams.io/posts/git-commit/).
+During review, send edits as individual commits to allow incremental review
+before the final squash or rebase.
 
-### Code
+### Credits
 
-* Lines should be no longer than 80 characters. This is isn't some arbitrary
-  length based on nostalgia, it's just a choice of fitting limit if you want to
-  have several files open at once next to each other on a modern wide screen
-  monitor.
-* Functions should be exported one by one in their own export statement. This
-  is so that one export can easily be rearranged or removed without messing
-  with commas and Erlang attributes.
-
-If you are unsure, try to find some similar code already in the repository and
-mimic that. Otherwise just submit the pull request to get some stylistic
-feedback if necessary.
+Meck has been improved by
+[many contributors](https://github.com/eproxus/meck/graphs/contributors).

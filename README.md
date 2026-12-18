@@ -268,17 +268,21 @@ so that a left-over mock does not interfere with subsequent test cases.
 
 ## Contributing
 
-Patches are greatly appreciated! For a much nicer history, please [write good
-commit messages][commit-messages]. Use a branch name prefixed by `feature/`
-(e.g. `feature/my_example_branch`) for easier integration when developing new
-features or fixes for Meck.
+Thank you for contributing with your time and energy.
 
-Should you find yourself using Meck and have issues, comments or feedback please
-[create an issue here on GitHub][issues].
+Before implementing a new feature, [open an issue][issues] so it can be
+discussed first. Bug reports and questions are also welcome. Check that the
+latest version is in use and search existing [issues][issues] first.
 
-Meck has been greatly improved by [many contributors][contributors]!
+Commit messages and pull request titles must follow
+[Conventional Commits][conventional-commits].
 
-For more information check out [CONTRIBUTING.md][contributing].
+Contributions are subject to the [Apache License 2.0][license]. Contributors
+retain copyright.
+
+Meck has been greatly improved by [many contributors][contributors].
+
+For more information, see [CONTRIBUTING.md][contributing].
 
 ### Donations
 
@@ -317,8 +321,8 @@ This project uses the [Apache License 2.0][license].
 [sponsors-img]:         https://img.shields.io/github/sponsors/eproxus?color=%23ec6cb9
 [rebar3]:               https://github.com/erlang/rebar3
 [ct-writing-tests]:     https://erlang.org/doc/apps/common_test/write_test_chapter.html
-[commit-messages]:      http://chris.beams.io/posts/git-commit/
-[issues]:               http://github.com/eproxus/meck/issues
+[conventional-commits]: https://www.conventionalcommits.org
+[issues]:               https://github.com/eproxus/meck/issues
 [contributors]:         https://github.com/eproxus/meck/graphs/contributors
 [contributing]:         CONTRIBUTING.md
 [liberapay]:            https://liberapay.com/eproxus/
