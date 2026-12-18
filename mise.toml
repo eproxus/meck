@@ -1,6 +1,7 @@
 [tools]
 erlang = "29.1"
 rebar = "3.28.1"
+gh = "latest"
 glow = "latest"
 jactionlint = "latest"
 markdownlint-cli2 = "latest"
@@ -82,12 +83,13 @@ depends = ["release:check-clean", "verify", "test"]
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
 run = """
 set -eu
-if ! grep -Fq "## [${usage_version}]" CHANGELOG.md; then
-  echo "fatal: CHANGELOG.md has no section for ${usage_version}" >&2
-  exit 1
-fi
+mise run -q release:notes "${usage_version}" >/dev/null
 if [ "$(git rev-parse HEAD)" != "$(git rev-parse main)" ]; then
   echo "fatal: HEAD does not match main" >&2
+  exit 1
+fi
+if ! gh auth status >/dev/null 2>&1; then
+  echo "fatal: gh is not authenticated" >&2
   exit 1
 fi
 """
@@ -102,6 +104,40 @@ description = "Push main and the release tag"
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
 run = 'git push origin main "v${usage_version}"'
 
+[tasks."release:notes"]
+description = "Print changelog notes for a release"
+quiet = true
+usage = 'arg "[version]" help="Release version without v prefix (defaults to current tag)"'
+run = '''
+set -eu
+if [ -n "${usage_version:-}" ]; then
+  VSN="${usage_version}"
+else
+  TAG=$(git describe --tags --exact-match)
+  VSN="${TAG#v}"
+fi
+awk -v header="## [${VSN}]" '
+  index($0, header) == 1 { in_section = 1; next }
+  in_section && ($0 ~ /^## \[/ || $0 ~ /^\[[^\]]+\]: /) { exit }
+  in_section {
+    if (!started && $0 == "") next
+    started = 1
+    if ($0 == "") {
+      blanks = blanks "\n"
+    } else {
+      printf "%s%s\n", blanks, $0
+      blanks = ""
+    }
+  }
+  END {
+    if (!started) {
+      print "fatal: CHANGELOG.md has no notes for " header > "/dev/stderr"
+      exit 1
+    }
+  }
+' CHANGELOG.md
+'''
+
 [tasks."release:preview"]
 description = "Print release tag, commit, and changelog entry"
 usage = 'arg "[version]" help="Release version without v prefix (defaults to current tag)"'
@@ -114,36 +150,51 @@ else
   TAG=$(git describe --tags --exact-match)
   VSN="${TAG#v}"
 fi
+NOTES=$(mise run -q release:notes "${VSN}")
 echo "Release: ${TAG}"
 echo "Commit:  $(git log -1 --format='%H %s')"
 echo ""
-awk -v header="## [${VSN}]" '
-  index($0, header) == 1 { printing = 1 }
-  printing && substr($0, 1, 4) == "## [" && index($0, header) != 1 { exit }
-  printing { print }
-' CHANGELOG.md | glow
+printf '%s\n' "${NOTES}" | glow
+"""
+
+[tasks."release:github"]
+description = "Publish a GitHub release"
+usage = 'arg "[version]" help="Release version without v prefix (defaults to current tag)"'
+run = """
+set -eu
+if [ -n "${usage_version:-}" ]; then
+  VSN="${usage_version}"
+  TAG="v${VSN}"
+else
+  TAG=$(git describe --tags --exact-match)
+  VSN="${TAG#v}"
+fi
+NOTES=$(mise run -q release:notes "${VSN}")
+printf '%s\n' "${NOTES}" | gh release create "${TAG}" --verify-tag --title "${TAG}" --notes-file -
 """
 
 [tasks."release:publish"]
-description = "Clean build artifacts and publish to Hex"
+description = "Clean build artifacts and publish to Hex and GitHub"
 depends = ["release:check-clean", "release:preview"]
-confirm = "Publish this release to Hex?"
+confirm = "Publish this release to Hex and GitHub?"
 run = """
 set -eu
 mise run clean
 rebar3 hex publish
+mise run release:github
 """
 
 [tasks."release:ship"]
 description = "Tag, push, and publish a checked release"
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
-confirm = "Tag, push to origin, and publish this release to Hex?"
+confirm = "Tag, push to origin, and publish this release to Hex and GitHub?"
 run = """
 set -eu
 mise run release:tag "${usage_version}"
 mise run release:push "${usage_version}"
 mise run clean
 rebar3 hex publish
+mise run release:github "${usage_version}"
 """
 
 [tasks.release]
