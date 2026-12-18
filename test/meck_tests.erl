@@ -930,7 +930,6 @@ call_original_test() ->
     ?assertEqual({file, ""}, code:is_loaded(meck_test_module_meck_original)),
     ok = meck:expect(meck_test_module, a, fun() -> c end),
     ok = meck:expect(meck_test_module, b, fun() -> meck:passthrough([]) end),
-    % elp:ignore W0016 (deprecated_function)
     ?assertEqual(c, meck_test_module:a()),
     ?assertEqual(b, meck_test_module:b()),
     ok = meck:unload(meck_test_module).
@@ -961,28 +960,41 @@ reload_module_test() ->
     ?assertEqual(false, code:is_loaded(meck_test_module)).
 
 original_no_file_test() ->
-    {ok, Mod, Beam} = compile:forms([{attribute, 1, module, meck_not_on_disk}]),
-    {module, Mod} = code:load_binary(Mod, "", Beam),
-    ?assertEqual(ok, meck:new(meck_not_on_disk)),
-    ok = meck:unload(meck_not_on_disk).
+    with_module(
+        ~"""
+        -module(meck_not_on_disk).
+        """,
+        fun(Mod) ->
+            ?assertEqual(ok, meck:new(Mod)),
+            ?assertEqual(ok, meck:unload(Mod))
+        end
+    ).
 
 original_has_no_object_code_test() ->
-    {ok, Mod, Beam} = compile:forms([{attribute, 1, module, meck_on_disk}]),
-    ok = file:write_file("meck_on_disk.beam", Beam),
-    {module, Mod} = code:load_binary(Mod, "meck_on_disk.beam", Beam),
-    ?assertEqual(ok, meck:new(meck_on_disk)),
-    ok = file:delete("meck_on_disk.beam"),
-    ok = meck:unload(meck_on_disk).
+    with_module(
+        ~"""
+        -module(meck_on_disk).
+        """,
+        #{load_from => disk},
+        fun(Mod) ->
+            ?assertEqual(ok, meck:new(Mod)),
+            ?assertEqual(ok, meck:unload(Mod))
+        end
+    ).
 
 passthrough_with_no_object_code_test() ->
-    {ok, Mod, Beam} = compile:forms([{attribute, 1, module, no_abstract_code}]),
-    ok = file:write_file("no_abstract_code.beam", Beam),
-    {module, Mod} = code:load_binary(Mod, "no_abstract_code.beam", Beam),
-    ?assertError(
-        {abstract_code_not_found, Mod},
-        meck:new(no_abstract_code, [passthrough, no_link])
-    ),
-    ok = file:delete("no_abstract_code.beam").
+    with_module(
+        ~"""
+        -module(no_abstract_code).
+        """,
+        #{load_from => disk},
+        fun(Mod) ->
+            ?assertError(
+                {abstract_code_not_found, Mod},
+                meck:new(Mod, [passthrough, no_link])
+            )
+        end
+    ).
 
 passthrough_nonexisting_module_test() ->
     ok = meck:new(mymod, [passthrough, non_strict]),
@@ -996,7 +1008,6 @@ passthrough_test() ->
 passthrough_test(Opts) ->
     ok = meck:new(meck_test_module, [passthrough|Opts]),
     ok = meck:expect(meck_test_module, a, fun() -> c end),
-    % elp:ignore W0016 (deprecated_function)
     ?assertEqual(c, meck_test_module:a()),
     ?assertEqual(b, meck_test_module:b()),
     ?assertEqual({1, 2}, meck_test_module:c(1, 2)),
@@ -1016,7 +1027,6 @@ passthrough_bif_test() ->
 stub_all_test() ->
     ok = meck:new(meck_test_module, [{stub_all, meck:seq([a, b])}]),
     ok = meck:expect(meck_test_module, a, [], c),
-    % elp:ignore W0016 (deprecated_function)
     ?assertEqual(c, meck_test_module:a()),
     ?assertEqual(a, meck_test_module:b()),
     ?assertEqual(b, meck_test_module:b()),
@@ -1043,7 +1053,6 @@ stub_all_true_test() ->
 
 stub_all_overridden_by_passthrough_test() ->
     ok = meck:new(meck_test_module, [stub_all, passthrough]),
-    % elp:ignore W0016 (deprecated_function)
     ?assertEqual(a, meck_test_module:a()),
     ok = meck:unload(meck_test_module).
 
@@ -1073,7 +1082,6 @@ mock_file_missing_test() ->
 
 cover_test() ->
     {ok, _} = cover:compile(test_file(meck_test_module, ".erl")),
-    % elp:ignore W0016 (deprecated_function)
     a = meck_test_module:a(),
     b = meck_test_module:b(),
     {1, 2} = meck_test_module:c(1, 2),
@@ -1225,7 +1233,6 @@ cover_path_test() ->
                  cover:analyze(meck_test_module, module)),
     ok = meck:new(meck_test_module, [passthrough]),
     ok = meck:expect(meck_test_module, a, fun() -> c end),
-    % elp:ignore W0016 (deprecated_function)
     ?assertEqual(c, meck_test_module:a()),
     ?assertEqual(b, meck_test_module:b()),
     ?assertEqual({1, 2}, meck_test_module:c(1, 2)),
@@ -1280,7 +1287,6 @@ atomic_unload_test() ->
                 fun () -> ?assertEqual(ok, meck:unload(meck_test_module)) end),
     SpecReq = concurrent_req(
                 Proc,
-                % elp:ignore W0016 (deprecated_function)
                 fun () -> ?assertMatch(V when V =:= a orelse V =:= c,
                                        meck_test_module:a())
                 end),
@@ -1298,7 +1304,6 @@ expect_without_new_test() ->
 history_passthrough_test() ->
     ok = meck:new(meck_test_module, [passthrough]),
     ok = meck:expect(meck_test_module, a, fun() -> c end),
-    % elp:ignore W0016 (deprecated_function)
     c = meck_test_module:a(),
     b = meck_test_module:b(),
     ?assertEqual([{self(), {meck_test_module, a, []}, c},
@@ -1503,6 +1508,24 @@ meck_module_attributes_test() ->
                                     meck_test_module:module_info()))),
     ?assertEqual(ok, meck:unload(meck_test_module)).
 
+mock_module_with_deprecated_attribute_test() ->
+    with_module(
+        ~"""
+        -module(meck_deprecated_test_module).
+        -export([deprecated_fun/0, normal_fun/0]).
+        -deprecated([{deprecated_fun, 0}]).
+
+        deprecated_fun() -> ok.
+        normal_fun() -> ok.
+        """,
+        fun(Mod) ->
+            ?assertEqual(ok, meck:new(Mod, [no_link])),
+            ?assertEqual(ok, meck:expect(Mod, normal_fun, 0, mocked)),
+            ?assertEqual(mocked, Mod:normal_fun()),
+            ?assertEqual(ok, meck:unload(Mod))
+        end
+    ).
+
 mock_module_with_unsafe_attribute_test() ->
     with_module(
         ~"""
@@ -1518,6 +1541,42 @@ mock_module_with_unsafe_attribute_test() ->
             ?assertEqual(ok, meck:new(Mod, [no_link])),
             ?assertEqual(ok, meck:expect(Mod, safe_fun, 0, mocked)),
             ?assertEqual(mocked, Mod:safe_fun()),
+            ?assertEqual(ok, meck:unload(Mod))
+        end
+    ).
+
+mock_module_with_optional_callbacks_attribute_test() ->
+    with_module(
+        ~"""
+        -module(meck_optional_callbacks_test_module).
+        -callback opt_cb() -> ok.
+        -optional_callbacks([opt_cb/0]).
+        -export([normal_fun/0]).
+
+        normal_fun() -> ok.
+        """,
+        fun(Mod) ->
+            ?assertEqual(ok, meck:new(Mod, [no_link])),
+            ?assertEqual(ok, meck:expect(Mod, normal_fun, 0, mocked)),
+            ?assertEqual(mocked, Mod:normal_fun()),
+            ?assertEqual(ok, meck:unload(Mod))
+        end
+    ).
+
+mock_module_with_dialyzer_attribute_test() ->
+    with_module(
+        ~"""
+        -module(meck_dialyzer_test_module).
+        -dialyzer({nowarn_function, ignored_fun/0}).
+        -export([ignored_fun/0, normal_fun/0]).
+
+        ignored_fun() -> ok.
+        normal_fun() -> ok.
+        """,
+        fun(Mod) ->
+            ?assertEqual(ok, meck:new(Mod, [no_link])),
+            ?assertEqual(ok, meck:expect(Mod, normal_fun, 0, mocked)),
+            ?assertEqual(mocked, Mod:normal_fun()),
             ?assertEqual(ok, meck:unload(Mod))
         end
     ).
