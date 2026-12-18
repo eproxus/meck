@@ -1655,54 +1655,59 @@ code_change_unmodified_state_test() ->
     ?assertEqual({ok, S}, meck_proc:code_change(old_version, S, [])).
 
 remote_meck_test_() ->
-    {foreach, fun remote_setup/0, fun remote_teardown/1, [
-        {with, [T]}
-     || T <- [
-            fun remote_meck_/1,
-            fun remote_meck_cover_/1,
-            fun remote_meck_cover_unload_/1,
-            fun cover_eunit_multiple_mocks_/1,
-            fun cover_eunit_group_leader_/1
-        ]
-    ]}.
+    {setup, fun remote_dist_setup/0, fun remote_dist_teardown/1, fun(DistState) ->
+        {foreach, fun() -> remote_setup(DistState) end, fun remote_teardown/1, [
+            {with, [T]}
+         || T <- [
+                fun remote_meck_/1,
+                fun remote_meck_cover_/1,
+                fun remote_meck_cover_unload_/1,
+                fun cover_eunit_multiple_mocks_/1,
+                fun cover_eunit_group_leader_/1
+            ]
+        ]}
+    end}.
 
-remote_setup() ->
-    BasePeerOpts = #{
+remote_dist_setup() ->
+    case erlang:is_alive() of
+        true ->
+            {false, #{}};
+        false ->
+            [] = os:cmd("epmd -daemon"),
+            {ok, _} = net_kernel:start('meck_eunit_test@127.0.0.1', #{
+                name_domain => longnames
+            }),
+            {true, #{host => "127.0.0.1"}}
+    end.
+
+remote_dist_teardown({true, _HostOpts}) ->
+    ok = net_kernel:stop();
+remote_dist_teardown({false, _HostOpts}) ->
+    ok.
+
+remote_setup({_StartedDist, HostOpts}) ->
+    PeerOpts = HostOpts#{
         name => peer:random_name(meck_remote_test),
+        connection => standard_io,
         args => ["-pa", test_dir()]
     },
-    {StartedDist, PeerOpts} =
-        case erlang:is_alive() of
-            true ->
-                {false, BasePeerOpts};
-            false ->
-                [] = os:cmd("epmd -daemon"),
-                {ok, _} = net_kernel:start('meck_eunit_test@127.0.0.1', #{
-                    name_domain => longnames
-                }),
-                {true, BasePeerOpts#{host => "127.0.0.1"}}
-        end,
     {ok, Pid, Node} = peer:start_link(PeerOpts),
     {Mod, Bin, File} = code:get_object_code(meck),
     true = rpc:call(Node, code, add_path, [filename:dirname(File)]),
     {module, Mod} = rpc:call(Node, code, load_binary, [Mod, File, Bin]),
     {module, meck_test_module} =
         rpc:call(Node, code, load_file, [meck_test_module]),
-    {StartedDist, Pid, Node, meck_test_module}.
+    {Pid, Node, meck_test_module}.
 
-remote_teardown({StartedDist, Pid, _Node, _Mod}) ->
-    ok = peer:stop(Pid),
-    case StartedDist of
-        true -> ok = net_kernel:stop();
-        false -> ok
-    end.
+remote_teardown({Pid, _Node, _Mod}) ->
+    ok = peer:stop(Pid).
 
-remote_meck_({_StartedDist, _Pid, Node, Mod}) ->
+remote_meck_({_Pid, Node, Mod}) ->
     ?assertEqual(ok, rpc:call(Node, meck, new, [Mod, [no_link, non_strict]])),
     ?assertEqual(ok, rpc:call(Node, meck, expect, [Mod, test, 0, true])),
     ?assertEqual(true, rpc:call(Node, Mod, test, [])).
 
-remote_meck_cover_({_StartedDist, _Pid, Node, Mod}) ->
+remote_meck_cover_({_Pid, Node, Mod}) ->
     {ok, Mod} = cover:compile(test_file(Mod, ".erl")),
     {ok, _Nodes} = cover:start([Node]),
     try
@@ -1711,7 +1716,7 @@ remote_meck_cover_({_StartedDist, _Pid, Node, Mod}) ->
         _ = cover:stop([Node])
     end.
 
-remote_meck_cover_unload_({_StartedDist, _Pid, Node, Mod}) ->
+remote_meck_cover_unload_({_Pid, Node, Mod}) ->
     {ok, Mod} = cover:compile(test_file(Mod, ".erl")),
     {ok, [Node]} = cover:start([Node]),
     Filename =
@@ -1736,7 +1741,7 @@ remote_meck_cover_unload_({_StartedDist, _Pid, Node, Mod}) ->
         _ = file:delete(Filename)
     end.
 
-cover_eunit_multiple_mocks_({_StartedDist, _Pid, Node, Mod}) ->
+cover_eunit_multiple_mocks_({_Pid, Node, Mod}) ->
     Tests = [
         fun() ->
             {ok, Mod} = cover:compile_beam(Mod),
@@ -1752,7 +1757,7 @@ cover_eunit_multiple_mocks_({_StartedDist, _Pid, Node, Mod}) ->
     ],
     ?assertEqual(ok, rpc:call(Node, eunit, test, [Tests])).
 
-cover_eunit_group_leader_({_StartedDist, _Pid, Node, Mod}) ->
+cover_eunit_group_leader_({_Pid, Node, Mod}) ->
     Filename =
         lists:flatten(
             io_lib:format(
