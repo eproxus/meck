@@ -95,6 +95,10 @@
 
 -type tracker() :: #tracker{}.
 -type action() :: backup | restore.
+-type cover_state() ::
+    false
+    | {local, File :: string(), Data :: string(), CompileOptions :: [any()]}
+    | {remote, binary()}.
 -type request() ::
     {get_result_spec, Func :: atom(), Args :: [any()]}
     | {set_expect, meck_expect:expect()}
@@ -505,7 +509,7 @@ terminate(_Reason, #state{
     restore = Restore
 }) ->
     BackupCover = export_original_cover(Mod, OriginalState),
-    cleanup(Mod),
+    cleanup(Mod, OriginalState),
     try_handle_original_breakpoints(Mod, ?DEBUGGER, restore),
     restore_original(Mod, OriginalState, WasSticky, BackupCover),
     case Restore andalso false =:= code:is_loaded(Mod) of
@@ -557,9 +561,7 @@ expect_type(Mod, Func, Ari) ->
     EnableOnLoad :: boolean()
 ) ->
     {
-        Cover ::
-            false
-            | {File :: string(), Data :: string(), CompiledOptions :: [any()]},
+        Cover :: cover_state(),
         Binary ::
             no_binary
             | no_passthrough_cover
@@ -596,12 +598,12 @@ backup_original(Mod, Passthrough, NoPassCover, EnableOnLoad) ->
         %% to use the code server to access this binary without first
         %% saving it to disk.  Instead, it's passed around as state.
         Binary2 =
-            if
-                (Cover == false) orelse NoPassCover ->
-                    no_passthrough_cover;
-                true ->
+            case Cover of
+                {local, _, _, _} when not NoPassCover ->
                     _ = meck_cover:compile_beam(NewName, Binary),
-                    Binary
+                    Binary;
+                _ ->
+                    no_passthrough_cover
             end,
         {Cover, Binary2}
     catch
@@ -615,10 +617,12 @@ backup_original(Mod, Passthrough, NoPassCover, EnableOnLoad) ->
             end
     end.
 
--spec get_cover_state(Mod :: atom()) ->
-    {File :: string(), Data :: string(), CompileOptions :: [any()]} | false.
+-spec get_cover_state(Mod :: atom()) -> cover_state().
 get_cover_state(Mod) ->
     ok = start_cover(),
+    get_cover_state(Mod, cover:get_main_node()).
+
+get_cover_state(Mod, MainNode) when MainNode =:= node() ->
     case cover:is_compiled(Mod) of
         {file, File} ->
             OriginalCover = meck_cover:dump_coverdata(Mod),
@@ -628,7 +632,17 @@ get_cover_state(Mod) ->
                 catch
                     throw:{object_code_not_found, _Module} -> []
                 end,
-            {File, OriginalCover, CompileOptions};
+            {local, File, OriginalCover, CompileOptions};
+        _ ->
+            false
+    end;
+get_cover_state(Mod, MainNode) when is_atom(MainNode) ->
+    case code:which(Mod) of
+        cover_compiled ->
+            case meck_cover:backup_remote(Mod, MainNode) of
+                {ok, Bin} -> {remote, Bin};
+                error -> false
+            end;
         _ ->
             false
     end.
@@ -859,8 +873,12 @@ compile_expects(Mod, Expects) ->
 restore_original(Mod, {false, _Bin}, WasSticky, _BackupCover) ->
     restick_original(Mod, WasSticky),
     ok;
+restore_original(Mod, {{remote, CoverBin}, _Bin}, WasSticky, _BackupCover) ->
+    {module, Mod} = code:load_binary(Mod, cover_compiled, CoverBin),
+    restick_original(Mod, WasSticky),
+    ok;
 restore_original(
-    Mod, {{File, OriginalCover, Options}, _Bin}, WasSticky, BackupCover
+    Mod, {{local, File, OriginalCover, Options}, _Bin}, WasSticky, BackupCover
 ) ->
     {ok, Mod} =
         case filename:extension(File) of
@@ -926,8 +944,8 @@ restick_original(Module, true) ->
 restick_original(_, _) ->
     ok.
 
--spec cleanup(Mod :: atom()) -> boolean().
-cleanup(Mod) ->
+-spec cleanup(Mod :: atom(), OriginalState :: term()) -> boolean().
+cleanup(Mod, OriginalState) ->
     code:purge(Mod),
     code:delete(Mod),
     code:purge(meck_util:original_name(Mod)),
@@ -935,7 +953,13 @@ cleanup(Mod) ->
 
     % `cover:export` might still export the meck generated module,
     % make sure that does not happen.
-    _ = cover:reset(meck_util:original_name(Mod)),
+    case OriginalState of
+        {_, Bin} when is_binary(Bin) ->
+            _ = cover:reset(meck_util:original_name(Mod)),
+            ok;
+        _ ->
+            ok
+    end,
 
     Res.
 

@@ -1617,7 +1617,8 @@ remote_meck_test_() ->
         {with, [T]}
      || T <- [
             fun remote_meck_/1,
-            fun remote_meck_cover_/1
+            fun remote_meck_cover_/1,
+            fun remote_meck_cover_unload_/1
         ]
     ]}.
 
@@ -1660,7 +1661,36 @@ remote_meck_({_StartedDist, _Pid, Node, Mod}) ->
 remote_meck_cover_({_StartedDist, _Pid, Node, Mod}) ->
     {ok, Mod} = cover:compile(test_file(Mod, ".erl")),
     {ok, _Nodes} = cover:start([Node]),
-    ?assertEqual(ok, rpc:call(Node, meck, new, [Mod])).
+    try
+        ?assertEqual(ok, rpc:call(Node, meck, new, [Mod]))
+    after
+        _ = cover:stop([Node])
+    end.
+
+remote_meck_cover_unload_({_StartedDist, _Pid, Node, Mod}) ->
+    {ok, Mod} = cover:compile(test_file(Mod, ".erl")),
+    {ok, [Node]} = cover:start([Node]),
+    Filename =
+        lists:flatten(
+            io_lib:format(
+                "tmp_remote_~b_~p.coverdata",
+                [rand:uniform(100_000), Mod]
+            )
+        ),
+    try
+        ?assertEqual(a, rpc:call(Node, Mod, a, [])),
+        ?assertEqual(ok, rpc:call(Node, meck, new, [Mod, [no_link]])),
+        ?assertEqual(ok, rpc:call(Node, meck, expect, [Mod, a, 0, mocked])),
+        ?assertEqual(mocked, rpc:call(Node, Mod, a, [])),
+        ?assertEqual(ok, rpc:call(Node, meck, unload, [Mod])),
+        ?assertEqual(cover_compiled, rpc:call(Node, code, which, [Mod])),
+        ?assertEqual(b, rpc:call(Node, Mod, b, [])),
+        ?assertEqual(ok, cover:export(Filename)),
+        ?assertEqual({ok, {Mod, {2, 1}}}, cover:analyze(Mod, module))
+    after
+        _ = cover:stop([Node]),
+        _ = file:delete(Filename)
+    end.
 
 can_mock_sticky_modules_test() ->
     code:stick_mod(meck_test_module),

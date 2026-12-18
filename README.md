@@ -266,6 +266,19 @@ the mock from the process that created it. When using `no_link` you should make
 sure that `meck:unload/1` is called properly (for all test outcomes, or crashes)
 so that a left-over mock does not interfere with subsequent test cases.
 
+### Distributed Cover
+
+When `cover` runs in distributed mode (`cover:start/1`), mocking a
+cover-compiled module on a remote node flushes pre-mock coverage to the main
+node and restores the cover-compiled module on `meck:unload/1`.
+
+Two limits apply on remote `cover` nodes:
+
+* Passthrough calls are not counted while a mock is active.
+* Exporting or analyzing coverage while a mock is still loaded fails to collect
+  data for that module on the remote node. Unload all mocks before calling
+  `cover:export/1` or `cover:analyze/1`.
+
 ## Contributing
 
 Thank you for contributing with your time and energy.

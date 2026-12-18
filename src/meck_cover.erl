@@ -21,6 +21,7 @@
 -export([compile_beam/2]).
 -export([rename_module/2]).
 -export([dump_coverdata/1]).
+-export([backup_remote/2]).
 
 %% cover:compile_beams/1, cover:get_term/1 and cover:write/2 are private
 %% functions of cover, exported at runtime by alter_cover/0.
@@ -54,6 +55,20 @@ dump_coverdata(Mod) ->
     Path = filename:join(CWD, File),
     ok = cover:export(Path, Mod),
     Path.
+
+%% @doc Flush coverage on this node to `MainNode' and return the cover-compiled
+%% BEAM binary for `Mod' from `MainNode'.
+-spec backup_remote(module(), node()) -> {ok, binary()} | error.
+backup_remote(Mod, MainNode) ->
+    % elp:ignore W0014 (cross_node_eval)
+    case rpc:call(MainNode, ets, lookup, [cover_binary_code_table, Mod]) of
+        [{Mod, Bin}] when is_binary(Bin) ->
+            % elp:ignore W0014 (cross_node_eval)
+            _ = rpc:call(MainNode, cover, flush, [[node()]]),
+            {ok, Bin};
+        _ ->
+            error
+    end.
 
 %%=============================================================================
 %% Internal functions

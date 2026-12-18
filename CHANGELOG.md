@@ -7,7 +7,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
-*None*.
+### Fixed
+
+- Preserve and restore distributed `cover` state when mocking modules on remote
+  nodes ([\#248](https://github.com/eproxus/meck/issues/248))
 
 ## [1.2.2] - 2026-12-18
 
