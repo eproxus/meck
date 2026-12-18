@@ -23,37 +23,69 @@ from_wildcard_test() ->
 
 from_arity_test() ->
     ArgsMatcher = meck_args_matcher:new(3),
-    ?assertMatch(true,  meck_args_matcher:match([1, 2, 3], ArgsMatcher)),
+    ?assertMatch(true, meck_args_matcher:match([1, 2, 3], ArgsMatcher)),
     ?assertMatch(false, meck_args_matcher:match([1, 2], ArgsMatcher)),
     ?assertMatch(false, meck_args_matcher:match([1, 2, 3, 4], ArgsMatcher)).
 
 from_zero_arity_test() ->
     ArgsMatcher = meck_args_matcher:new(0),
-    ?assertMatch(true,  meck_args_matcher:match([], ArgsMatcher)),
+    ?assertMatch(true, meck_args_matcher:match([], ArgsMatcher)),
     ?assertMatch(false, meck_args_matcher:match([1, 2, 3], ArgsMatcher)).
 
 from_args_test() ->
     ArgsMatcher = meck_args_matcher:new([1, {2, [<<"3">>]}]),
-    ?assertMatch(true,  meck_args_matcher:match([1, {2, [<<"3">>]}], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([1, {2, [<<"3">>]}, 1], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([1, {0, [<<"3">>]}], ArgsMatcher)).
+    ?assertMatch(
+        true, meck_args_matcher:match([1, {2, [<<"3">>]}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false, meck_args_matcher:match([1, {2, [<<"3">>]}, 1], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false, meck_args_matcher:match([1, {0, [<<"3">>]}], ArgsMatcher)
+    ).
 
 from_empty_args_test() ->
     ArgsMatcher = meck_args_matcher:new([]),
-    ?assertMatch(true,  meck_args_matcher:match([], ArgsMatcher)),
+    ?assertMatch(true, meck_args_matcher:match([], ArgsMatcher)),
     ?assertMatch(false, meck_args_matcher:match([1, 2, 3], ArgsMatcher)).
 
 matcher_featured_test() ->
-    ArgsSpec = [meck:is(fun(X) -> X == 1 end),
-                2,
-                meck:is(fun(X) -> X == 3 end),
-                {4, [5, '_'], <<"7">>}],
+    ArgsSpec = [
+        meck:is(fun(X) -> X == 1 end),
+        2,
+        meck:is(fun(X) -> X == 3 end),
+        {4, [5, '_'], <<"7">>}
+    ],
     ArgsMatcher = meck_args_matcher:new(ArgsSpec),
-    ?assertMatch(true,  meck_args_matcher:match([1, 2, 3, {4, [5, 6], <<"7">>}], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([0, 2, 3, {4, [5, 6], <<"7">>}], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([1, 0, 3, {4, [5, 6], <<"7">>}], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([1, 2, 0, {4, [5, 6], <<"7">>}], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([1, 2, 3, {0, [5, 6], <<"7">>}], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([1, 2, 3, {4, [0, 6], <<"7">>}], ArgsMatcher)),
-    ?assertMatch(true,  meck_args_matcher:match([1, 2, 3, {4, [5, 0], <<"7">>}], ArgsMatcher)),
-    ?assertMatch(false, meck_args_matcher:match([1, 2, 3, {4, [5, 6], <<"0">>}], ArgsMatcher)).
+    ?assertMatch(
+        true,
+        meck_args_matcher:match([1, 2, 3, {4, [5, 6], <<"7">>}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false,
+        meck_args_matcher:match([0, 2, 3, {4, [5, 6], <<"7">>}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false,
+        meck_args_matcher:match([1, 0, 3, {4, [5, 6], <<"7">>}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false,
+        meck_args_matcher:match([1, 2, 0, {4, [5, 6], <<"7">>}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false,
+        meck_args_matcher:match([1, 2, 3, {0, [5, 6], <<"7">>}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false,
+        meck_args_matcher:match([1, 2, 3, {4, [0, 6], <<"7">>}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        true,
+        meck_args_matcher:match([1, 2, 3, {4, [5, 0], <<"7">>}], ArgsMatcher)
+    ),
+    ?assertMatch(
+        false,
+        meck_args_matcher:match([1, 2, 3, {4, [5, 6], <<"0">>}], ArgsMatcher)
+    ).

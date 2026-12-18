@@ -34,16 +34,19 @@
 %%% Definitions
 %%%============================================================================
 
--record('$meck.matcher', {type :: predicate | hamcrest,
-                          impl :: predicate() | hamcrest_matchspec()}).
+-record('$meck.matcher', {
+    type :: predicate | hamcrest,
+    impl :: predicate() | hamcrest_matchspec()
+}).
 
 %%%============================================================================
 %%% Types
 %%%============================================================================
 
--type predicate() :: fun((X::any()) -> any()).
+-type predicate() :: fun((X :: any()) -> any()).
 -type matcher() :: #'$meck.matcher'{}.
--type hamcrest_matchspec() :: tuple(). %% #'hamcrest.matchspec'{}
+%% #'hamcrest.matchspec'{}
+-type hamcrest_matchspec() :: tuple().
 
 %%%============================================================================
 %%% API
@@ -68,9 +71,10 @@ is_matcher(_Other) -> false.
 %% @doc If `Something' is a {@link meck_matcher()} instance then `Value' is
 %% matched with it, otherwise `true' is returned effectively ignoring
 %% `Something''s value.
--spec match_ignore(Value::any(), Something::any()) -> boolean().
-match_ignore(Value, #'$meck.matcher'{type = predicate, impl = Predicate})
-  when is_function(Predicate, 1) ->
+-spec match_ignore(Value :: any(), Something :: any()) -> boolean().
+match_ignore(Value, #'$meck.matcher'{type = predicate, impl = Predicate}) when
+    is_function(Predicate, 1)
+->
     Predicate(Value) == true;
 match_ignore(Value, #'$meck.matcher'{type = hamcrest, impl = HamcrestMatcher}) ->
     %% hamcrest is an optional dependency, not known at compile time.
@@ -91,8 +95,10 @@ match_ignore(_Value, _NotMatcher) ->
 
 -spec is_hamcrest_matcher(any()) -> boolean().
 is_hamcrest_matcher(Something) ->
-    %% hamcrest is an optional dependency, not known at compile time.
-    % elp:ignore W0089 (undefined_module)
-    try erlang:apply(hamcrest, is_matcher, [Something])
-    catch _Class:_Reason -> false
+    try
+        %% hamcrest is an optional dependency, not known at compile time.
+        % elp:ignore W0089 (undefined_module)
+        erlang:apply(hamcrest, is_matcher, [Something])
+    catch
+        _Class:_Reason -> false
     end.

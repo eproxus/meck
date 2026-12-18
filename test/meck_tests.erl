@@ -19,102 +19,105 @@
 -include_lib("eunit/include/eunit.hrl").
 
 -define(assertTerminated(MonitorRef, Reason, Timeout),
-        (fun() ->
-                receive
-                    {'DOWN', MonitorRef, process, _Pid, Reason} ->
-                         ok;
-                    {'DOWN', MonitorRef, process, _Pid, AnotherReason} ->
-                        erlang:error({dead_for_another_reason, AnotherReason})
-                after
-                    Timeout ->
-                        erlang:error(still_alive)
-                end
-         end)()).
+    (fun() ->
+        receive
+            {'DOWN', MonitorRef, process, _Pid, Reason} ->
+                ok;
+            {'DOWN', MonitorRef, process, _Pid, AnotherReason} ->
+                erlang:error({dead_for_another_reason, AnotherReason})
+        after Timeout ->
+            erlang:error(still_alive)
+        end
+    end)()
+).
 
 meck_test_() ->
-    {foreach, fun setup/0, fun teardown/1,
-     [{with, [T]} || T <- [fun new_/1,
-                           fun unload_/1,
-                           fun double_new_/1,
-                           fun validate_/1,
-                           fun expect_/1,
-                           fun exports_/1,
-                           fun call_return_value_/1,
-                           fun call_return_value_improper_list_/1,
-                           fun call_argument_/1,
-                           fun call_undef_/1,
-                           fun call_function_clause_/1,
-                           fun validate_unexpected_error_/1,
-                           fun validate_expected_error_/1,
-                           fun validate_chained_/1,
-                           fun stacktrace_/1,
-                           fun stacktrace_function_clause_/1,
-                           fun change_func_/1,
-                           fun caller_does_not_crash_on_reload_/1,
-                           fun call_original_undef_/1,
-                           fun history_empty_/1,
-                           fun history_call_/1,
-                           fun history_throw_/1,
-                           fun history_throw_fun_/1,
-                           fun history_exit_/1,
-                           fun history_error_/1,
-                           fun history_error_args_/1,
-                           fun history_meck_throw_/1,
-                           fun history_meck_throw_fun_/1,
-                           fun history_meck_exit_/1,
-                           fun history_meck_error_/1,
-                           fun history_by_pid_/1,
-                           fun reset_/1,
-                           fun shortcut_expect_/1,
-                           fun shortcut_expect_negative_arity_/1,
-                           fun shortcut_call_return_value_/1,
-                           fun shortcut_call_argument_/1,
-                           fun shortcut_re_add_/1,
-                           fun shortcut_opaque_/1,
-                           fun shortcut_stacktrace_/1,
-                           fun delete_/1,
-                           fun expects_/1,
-                           fun called_false_no_args_/1,
-                           fun called_true_no_args_/1,
-                           fun called_true_two_functions_/1,
-                           fun called_false_one_arg_/1,
-                           fun called_true_one_arg_/1,
-                           fun called_false_few_args_/1,
-                           fun called_true_few_args_/1,
-                           fun called_few_args_matchers_/1,
-                           fun called_false_error_/1,
-                           fun called_true_error_/1,
-                           fun called_with_pid_no_args_/1,
-                           fun num_calls_/1,
-                           fun num_calls_error_/1,
-                           fun num_calls_with_pid_no_args_/1,
-                           fun called_wildcard_/1,
-                           fun sequence_/1,
-                           fun sequence_fun_/1,
-                           fun expect_args_sequence_/1,
-                           fun expect_arity_sequence_/1,
-                           fun expect_complex_sequence_/1,
-                           fun sequence_multi_/1,
-                           fun loop_/1,
-                           fun expect_empty_clause_list_/1,
-                           fun expect_args_value_/1,
-                           fun expect_args_invalid_call_/1,
-                           fun expect_arity_value_/1,
-                           fun expect_args_loop_/1,
-                           fun expect_arity_loop_/1,
-                           fun expect_complex_loop_/1,
-                           fun expect_loop_in_seq_/1,
-                           fun expect_args_exception_/1,
-                           fun expect_arity_exception_/1,
-                           fun expect_arity_clause_/1,
-                           fun loop_multi_/1,
-                           fun expect_args_pattern_override_/1,
-                           fun expect_args_pattern_shadow_/1,
-                           fun expect_args_pattern_missing_/1,
-                           fun expect_args_pattern_invalid_/1,
-                           fun expect_args_matchers_/1,
-                           fun expect_ret_specs_/1
-                          ]]}.
+    {foreach, fun setup/0, fun teardown/1, [
+        {with, [T]}
+     || T <- [
+            fun new_/1,
+            fun unload_/1,
+            fun double_new_/1,
+            fun validate_/1,
+            fun expect_/1,
+            fun exports_/1,
+            fun call_return_value_/1,
+            fun call_return_value_improper_list_/1,
+            fun call_argument_/1,
+            fun call_undef_/1,
+            fun call_function_clause_/1,
+            fun validate_unexpected_error_/1,
+            fun validate_expected_error_/1,
+            fun validate_chained_/1,
+            fun stacktrace_/1,
+            fun stacktrace_function_clause_/1,
+            fun change_func_/1,
+            fun caller_does_not_crash_on_reload_/1,
+            fun call_original_undef_/1,
+            fun history_empty_/1,
+            fun history_call_/1,
+            fun history_throw_/1,
+            fun history_throw_fun_/1,
+            fun history_exit_/1,
+            fun history_error_/1,
+            fun history_error_args_/1,
+            fun history_meck_throw_/1,
+            fun history_meck_throw_fun_/1,
+            fun history_meck_exit_/1,
+            fun history_meck_error_/1,
+            fun history_by_pid_/1,
+            fun reset_/1,
+            fun shortcut_expect_/1,
+            fun shortcut_expect_negative_arity_/1,
+            fun shortcut_call_return_value_/1,
+            fun shortcut_call_argument_/1,
+            fun shortcut_re_add_/1,
+            fun shortcut_opaque_/1,
+            fun shortcut_stacktrace_/1,
+            fun delete_/1,
+            fun expects_/1,
+            fun called_false_no_args_/1,
+            fun called_true_no_args_/1,
+            fun called_true_two_functions_/1,
+            fun called_false_one_arg_/1,
+            fun called_true_one_arg_/1,
+            fun called_false_few_args_/1,
+            fun called_true_few_args_/1,
+            fun called_few_args_matchers_/1,
+            fun called_false_error_/1,
+            fun called_true_error_/1,
+            fun called_with_pid_no_args_/1,
+            fun num_calls_/1,
+            fun num_calls_error_/1,
+            fun num_calls_with_pid_no_args_/1,
+            fun called_wildcard_/1,
+            fun sequence_/1,
+            fun sequence_fun_/1,
+            fun expect_args_sequence_/1,
+            fun expect_arity_sequence_/1,
+            fun expect_complex_sequence_/1,
+            fun sequence_multi_/1,
+            fun loop_/1,
+            fun expect_empty_clause_list_/1,
+            fun expect_args_value_/1,
+            fun expect_args_invalid_call_/1,
+            fun expect_arity_value_/1,
+            fun expect_args_loop_/1,
+            fun expect_arity_loop_/1,
+            fun expect_complex_loop_/1,
+            fun expect_loop_in_seq_/1,
+            fun expect_args_exception_/1,
+            fun expect_arity_exception_/1,
+            fun expect_arity_clause_/1,
+            fun loop_multi_/1,
+            fun expect_args_pattern_override_/1,
+            fun expect_args_pattern_shadow_/1,
+            fun expect_args_pattern_missing_/1,
+            fun expect_args_pattern_invalid_/1,
+            fun expect_args_matchers_/1,
+            fun expect_ret_specs_/1
+        ]
+    ]}.
 
 setup() ->
     % Uncomment to run tests with dbg:
@@ -125,7 +128,8 @@ setup() ->
     mymod.
 
 teardown(Module) ->
-    try meck:unload(Module)
+    try
+        meck:unload(Module)
     catch
         _:_ ->
             ok
@@ -188,16 +192,16 @@ validate_unexpected_error_(Mod) ->
 
 validate_expected_error_(Mod) ->
     ok = meck:expect(Mod, test, fun(hest, 1) ->
-                                     meck:exception(error, timeout)
-                             end),
+        meck:exception(error, timeout)
+    end),
     ?assertError(timeout, Mod:test(hest, 1)),
     ?assertEqual(true, meck:validate(Mod)).
 
 validate_chained_(Mod) ->
     ok = meck:new(mymod2, [non_strict]),
     ok = meck:expect(mymod2, test, fun() ->
-                                      meck:exception(error, test_error)
-                              end),
+        meck:exception(error, test_error)
+    end),
     ok = meck:expect(Mod, test, fun mymod2:test/0),
     ?assertError(test_error, Mod:test()),
     ?assertEqual(false, meck:validate(Mod)),
@@ -211,10 +215,16 @@ stacktrace_(Mod) ->
         throw(failed)
     catch
         error:test_error:Stack ->
-            ?assert(lists:any(fun({M, test, []}) when M == Mod    -> true;
-                                 ({M, test, [],[]}) when M == Mod -> true;
-                                 (_)                              -> false
-                              end, Stack))
+            ?assert(
+                lists:any(
+                    fun
+                        ({M, test, []}) when M == Mod -> true;
+                        ({M, test, [], []}) when M == Mod -> true;
+                        (_) -> false
+                    end,
+                    Stack
+                )
+            )
     end.
 
 stacktrace_function_clause_(Mod) ->
@@ -224,11 +234,16 @@ stacktrace_function_clause_(Mod) ->
         throw(failed)
     catch
         error:function_clause:Stack ->
-            ?assert(lists:any(
-                fun ({M, test, [error]}) when M == Mod     -> true;
-                    ({M, test, [error], []}) when M == Mod -> true;
-                    (_)                                    -> false
-                end, Stack))
+            ?assert(
+                lists:any(
+                    fun
+                        ({M, test, [error]}) when M == Mod -> true;
+                        ({M, test, [error], []}) when M == Mod -> true;
+                        (_) -> false
+                    end,
+                    Stack
+                )
+            )
     end.
 
 call_undef_(Mod) ->
@@ -262,79 +277,154 @@ history_call_(Mod) ->
     ok = meck:expect(Mod, test, fun() -> ok end),
     ok = meck:expect(Mod, test2, fun(_, _) -> result end),
     ok = meck:expect(Mod, test3, 0, 3),
-    ok = meck:expect(Mod, test4, 0, {1,2,3}),
+    ok = meck:expect(Mod, test4, 0, {1, 2, 3}),
     Mod:test(),
     Mod:test2(a, b),
     Mod:test3(),
     Mod:test4(),
-    ?assertEqual([{self(), {Mod, test,  []},     ok},
-                  {self(), {Mod, test2, [a, b]}, result},
-                  {self(), {Mod, test3, []},     3},
-                  {self(), {Mod, test4, []},     {1,2,3}}], meck:history(Mod)).
+    ?assertEqual(
+        [
+            {self(), {Mod, test, []}, ok},
+            {self(), {Mod, test2, [a, b]}, result},
+            {self(), {Mod, test3, []}, 3},
+            {self(), {Mod, test4, []}, {1, 2, 3}}
+        ],
+        meck:history(Mod)
+    ).
 
 history_throw_(Mod) ->
     ok = meck:expect(Mod, test, fun() -> throw(test_exception) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, throw, test_exception, _Stacktrace}],
-                 meck:history(Mod)).
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, throw, test_exception, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_throw_fun_(Mod) ->
     Fun = fun() -> exception_fun end,
     ok = meck:expect(Mod, test, fun() -> throw(Fun) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, throw, Fun, _Stacktrace}],
-                 meck:history(Mod)).
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, throw, Fun, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_exit_(Mod) ->
     ok = meck:expect(Mod, test, fun() -> exit(test_exit) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, exit, test_exit, _Stacktrace}],
-                 meck:history(Mod)).
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, exit, test_exit, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_error_(Mod) ->
     ok = meck:expect(Mod, test, fun() -> erlang:error(test_error) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, error, test_error, _Stacktrace}],
-                 meck:history(Mod)).
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, error, test_error, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_error_args_(Mod) ->
-    ok = meck:expect(Mod, test,
-                     fun() -> erlang:error(test_error, [fake_args]) end),
-    try Mod:test() catch _:_ -> ok end,
+    ok = meck:expect(
+        Mod,
+        test,
+        fun() -> erlang:error(test_error, [fake_args]) end
+    ),
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
     History = meck:history(Mod),
-    ?assertMatch([{_Pid, {Mod, test, []}, error, test_error, _Stacktrace}],
-                 meck:history(Mod)),
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, error, test_error, _Stacktrace}],
+        meck:history(Mod)
+    ),
     [{_Pid, _MFA, error, test_error, Stacktrace}] = History,
-    ?assert(lists:any(fun({_M, _F, [fake_args]}) -> true;
-                         ({_M, _F, [fake_args], [{file,_},{line,_}]}) -> true;
-                         (_) -> false end, Stacktrace)).
+    ?assert(
+        lists:any(
+            fun
+                ({_M, _F, [fake_args]}) -> true;
+                ({_M, _F, [fake_args], [{file, _}, {line, _}]}) -> true;
+                (_) -> false
+            end,
+            Stacktrace
+        )
+    ).
 
 history_meck_throw_(Mod) ->
-    ok = meck:expect(Mod, test,
-                     fun() -> meck:exception(throw, test_exception) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, throw, test_exception, _Stacktrace}],
-                 meck:history(Mod)).
+    ok = meck:expect(
+        Mod,
+        test,
+        fun() -> meck:exception(throw, test_exception) end
+    ),
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, throw, test_exception, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_meck_throw_fun_(Mod) ->
     Fun = fun() -> exception_fun end,
     ok = meck:expect(Mod, test, fun() -> meck:exception(throw, Fun) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, throw, Fun, _Stacktrace}],
-                 meck:history(Mod)).
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, throw, Fun, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_meck_exit_(Mod) ->
     ok = meck:expect(Mod, test, fun() -> meck:exception(exit, test_exit) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, exit, test_exit, _Stacktrace}],
-                 meck:history(Mod)).
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, exit, test_exit, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_meck_error_(Mod) ->
-    ok = meck:expect(Mod, test,
-                     fun() -> meck:exception(error, test_error) end),
-    try Mod:test() catch _:_ -> ok end,
-    ?assertMatch([{_Pid, {Mod, test, []}, error, test_error, _Stacktrace}],
-                 meck:history(Mod)).
+    ok = meck:expect(
+        Mod,
+        test,
+        fun() -> meck:exception(error, test_error) end
+    ),
+    try
+        Mod:test()
+    catch
+        _:_ -> ok
+    end,
+    ?assertMatch(
+        [{_Pid, {Mod, test, []}, error, test_error, _Stacktrace}],
+        meck:history(Mod)
+    ).
 
 history_by_pid_(Mod) ->
     ok = meck:expect(Mod, test1, fun() -> ok end),
@@ -342,17 +432,23 @@ history_by_pid_(Mod) ->
 
     TestPid = self(),
     Fun = fun() ->
-                  Mod:test1(),
-                  TestPid ! {self(), done}
-          end,
+        Mod:test1(),
+        TestPid ! {self(), done}
+    end,
     Pid = spawn(Fun),
     Mod:test1(),
     Mod:test2(),
-    receive {Pid, done} -> ok end,
+    receive
+        {Pid, done} -> ok
+    end,
     ?assertEqual([{Pid, {Mod, test1, []}, ok}], meck:history(Mod, Pid)),
-    ?assertEqual([{TestPid, {Mod, test1, []}, ok},
-                  {TestPid, {Mod, test2, []}, ok}],
-                 meck:history(Mod, TestPid)),
+    ?assertEqual(
+        [
+            {TestPid, {Mod, test1, []}, ok},
+            {TestPid, {Mod, test2, []}, ok}
+        ],
+        meck:history(Mod, TestPid)
+    ),
     ?assertEqual(meck:history(Mod), meck:history(Mod, '_')).
 
 reset_(Mod) ->
@@ -400,7 +496,8 @@ shortcut_stacktrace_(Mod) ->
     ok = meck:expect(Mod, test, [true], ok),
     ?assertEqual(
         {error, function_clause, [{mymod, test, [false], []}]},
-        try Mod:test(false)
+        try
+            Mod:test(false)
         catch
             Class:Error:Stacktrace ->
                 {Class, Error, Stacktrace}
@@ -418,7 +515,9 @@ expects_(Mod) ->
     ok = meck:expect(Mod, test, 2, ok),
     ?assertEqual([{Mod, test, 2}], meck:expects(Mod)),
     ok = meck:expect(Mod, test2, 0, ok),
-    ?assertEqual([{Mod, test, 2}, {Mod, test2, 0}], lists:sort(meck:expects(Mod))).
+    ?assertEqual(
+        [{Mod, test, 2}, {Mod, test2, 0}], lists:sort(meck:expects(Mod))
+    ).
 
 called_false_no_args_(Mod) ->
     Args = [],
@@ -472,13 +571,17 @@ called_few_args_matchers_(Mod) ->
     Args = [one, 2, {three, 3}, "four"],
     ok = meck:expect(Mod, test, length(Args), ok),
     ok = apply(Mod, test, Args),
-    assert_called(Mod, test, ['_', meck:is(fun(X) -> X == 2 end), {'_', 3}, "four"], true),
-    assert_called(Mod, test, ['_', meck:is(fun(X) -> X == 3 end), {'_', 3}, "four"], false),
+    assert_called(
+        Mod, test, ['_', meck:is(fun(X) -> X == 2 end), {'_', 3}, "four"], true
+    ),
+    assert_called(
+        Mod, test, ['_', meck:is(fun(X) -> X == 3 end), {'_', 3}, "four"], false
+    ),
     ok.
 
 called_false_error_(Mod) ->
     Args = [one, "two", {3, 3}],
-    TestFun = fun (_, _, _) -> meck:exception(error, my_error) end,
+    TestFun = fun(_, _, _) -> meck:exception(error, my_error) end,
     ok = meck:expect(Mod, test, TestFun),
     assert_called(Mod, test, Args, false),
     ok.
@@ -497,17 +600,26 @@ called_with_pid_no_args_(Mod) ->
     assert_called(Mod, test, Args, Pid, true),
     ok = apply(Mod, test, Args),
     assert_called(Mod, test, Args, self(), true),
-    ?assertEqual(meck:called(Mod, test, Args, '_'),
-                 meck:called(Mod, test, Args)).
+    ?assertEqual(
+        meck:called(Mod, test, Args, '_'),
+        meck:called(Mod, test, Args)
+    ).
 
 spawn_caller_and_sync(Mod, Func, Args) ->
     TestPid = self(),
     Fun = fun() ->
-                  try apply(Mod, Func, Args) catch _:_ -> ok end,
-                  TestPid ! {self(), done}
-          end,
+        try
+            apply(Mod, Func, Args)
+        catch
+            _:_ -> ok
+        end,
+        TestPid ! {self(), done}
+    end,
     Pid = spawn(Fun),
-    receive {Pid, done} -> ok end, % sync with the spawned process
+    % sync with the spawned process
+    receive
+        {Pid, done} -> ok
+    end,
     Pid.
 
 num_calls_(Mod) ->
@@ -532,13 +644,19 @@ num_calls_with_pid_no_args_(Mod) ->
     ?assertEqual(1, meck:num_calls(Mod, test, Args, Pid)),
     ok = apply(Mod, test, Args),
     ?assertEqual(1, meck:num_calls(Mod, test, Args, self())),
-    ?assertEqual(meck:num_calls(Mod, test, Args, '_'),
-                 meck:num_calls(Mod, test, Args)).
+    ?assertEqual(
+        meck:num_calls(Mod, test, Args, '_'),
+        meck:num_calls(Mod, test, Args)
+    ).
 
 expect_catch_apply(Mod, Func, Args) ->
-    TestFun = fun (_, _, _) -> meck:exception(error, my_error) end,
+    TestFun = fun(_, _, _) -> meck:exception(error, my_error) end,
     ok = meck:expect(Mod, Func, TestFun),
-    try apply(Mod, Func, Args) catch _:_ -> ok end.
+    try
+        apply(Mod, Func, Args)
+    catch
+        _:_ -> ok
+    end.
 
 called_wildcard_(Mod) ->
     Args = [one, 2, {three, 3}, "four"],
@@ -550,19 +668,27 @@ called_wildcard_(Mod) ->
 sequence_(Mod) ->
     Sequence = [a, b, c, d, e],
     ?assertEqual(ok, meck:sequence(Mod, s, 2, Sequence)),
-    ?assertEqual(Sequence,
-                 [Mod:s(a, b) || _ <- lists:seq(1, length(Sequence))]),
-    ?assertEqual([e, e, e, e, e],
-                 [Mod:s(a, b) || _ <- lists:seq(1, 5)]),
+    ?assertEqual(
+        Sequence,
+        [Mod:s(a, b) || _ <- lists:seq(1, length(Sequence))]
+    ),
+    ?assertEqual(
+        [e, e, e, e, e],
+        [Mod:s(a, b) || _ <- lists:seq(1, 5)]
+    ),
     ?assert(meck:validate(Mod)).
 
 sequence_fun_(Mod) ->
     Sequence = [fun(A) -> A + 1 end, fun(A) -> A + 2 end, fun(_A) -> 1 end],
     ?assertEqual(ok, meck:sequence(Mod, s, 1, Sequence)),
-    ?assertEqual([2,4,1],
-                 [Mod:s(N) || N <- lists:seq(1, length(Sequence))]),
-    ?assertEqual([1,1,1,1],
-                 [Mod:s(N) || N <- lists:seq(1, 4)]),
+    ?assertEqual(
+        [2, 4, 1],
+        [Mod:s(N) || N <- lists:seq(1, length(Sequence))]
+    ),
+    ?assertEqual(
+        [1, 1, 1, 1],
+        [Mod:s(N) || N <- lists:seq(1, 4)]
+    ),
     ?assert(meck:validate(Mod)).
 
 sequence_multi_(Mod) ->
@@ -570,14 +696,22 @@ sequence_multi_(Mod) ->
     Mods = [Mod, mymod2],
     Sequence = [a, b, c, d, e],
     ?assertEqual(ok, meck:sequence(Mods, s, 2, Sequence)),
-    ?assertEqual(Sequence,
-                 [Mod:s(a, b) || _ <- lists:seq(1, length(Sequence))]),
-    ?assertEqual([e, e, e, e, e],
-                 [Mod:s(a, b) || _ <- lists:seq(1, 5)]),
-    ?assertEqual(Sequence,
-                 [mymod2:s(a, b) || _ <- lists:seq(1, length(Sequence))]),
-    ?assertEqual([e, e, e, e, e],
-                 [mymod2:s(a, b) || _ <- lists:seq(1, 5)]),
+    ?assertEqual(
+        Sequence,
+        [Mod:s(a, b) || _ <- lists:seq(1, length(Sequence))]
+    ),
+    ?assertEqual(
+        [e, e, e, e, e],
+        [Mod:s(a, b) || _ <- lists:seq(1, 5)]
+    ),
+    ?assertEqual(
+        Sequence,
+        [mymod2:s(a, b) || _ <- lists:seq(1, length(Sequence))]
+    ),
+    ?assertEqual(
+        [e, e, e, e, e],
+        [mymod2:s(a, b) || _ <- lists:seq(1, 5)]
+    ),
     ?assert(meck:validate(Mods)).
 
 expect_empty_clause_list_(Mod) ->
@@ -625,12 +759,21 @@ expect_arity_sequence_(Mod) ->
 
 expect_complex_sequence_(Mod) ->
     %% When
-    meck:expect(Mod, seq, 1, meck:seq([meck:val(a),
-                                       meck:seq([b, c]),
-                                       meck:seq([meck:raise(error, d),
-                                                 meck:seq([e, f, g]),
-                                                 h,
-                                                 meck:val(i)])])),
+    meck:expect(
+        Mod,
+        seq,
+        1,
+        meck:seq([
+            meck:val(a),
+            meck:seq([b, c]),
+            meck:seq([
+                meck:raise(error, d),
+                meck:seq([e, f, g]),
+                h,
+                meck:val(i)
+            ])
+        ])
+    ),
     %% Then
     ?assertEqual(a, Mod:seq(1001)),
     ?assertEqual(b, Mod:seq(1001)),
@@ -647,7 +790,10 @@ expect_complex_sequence_(Mod) ->
 loop_(Mod) ->
     Loop = [a, b, c, d, e],
     ?assertEqual(ok, meck:loop(Mod, l, 2, Loop)),
-    [?assertEqual(V, Mod:l(a, b)) || _ <- lists:seq(1, length(Loop)), V <- Loop],
+    [
+        ?assertEqual(V, Mod:l(a, b))
+     || _ <- lists:seq(1, length(Loop)), V <- Loop
+    ],
     ?assert(meck:validate(Mod)).
 
 expect_args_loop_(Mod) ->
@@ -676,12 +822,21 @@ expect_arity_loop_(Mod) ->
 
 expect_complex_loop_(Mod) ->
     %% When
-    meck:expect(Mod, loop, 1, meck:loop([meck:val(a),
-                                         meck:seq([b, c]),
-                                         meck:seq([meck:raise(error, d),
-                                                   meck:seq([e, f, g]),
-                                                   h,
-                                                   meck:val(i)])])),
+    meck:expect(
+        Mod,
+        loop,
+        1,
+        meck:loop([
+            meck:val(a),
+            meck:seq([b, c]),
+            meck:seq([
+                meck:raise(error, d),
+                meck:seq([e, f, g]),
+                h,
+                meck:val(i)
+            ])
+        ])
+    ),
     %% Then
     ?assertEqual(a, Mod:loop(1001)),
     ?assertEqual(b, Mod:loop(1001)),
@@ -707,12 +862,22 @@ expect_complex_loop_(Mod) ->
 
 expect_loop_in_seq_(Mod) ->
     %% When
-    meck:expect(Mod, seq, 1, meck:seq([meck:val(a),
-                                       meck:loop([b,
-                                                  meck:raise(throw, c),
-                                                  d]),
-                                       meck:val(e), % Never returned
-                                       meck:raise(exit, f)])),
+    meck:expect(
+        Mod,
+        seq,
+        1,
+        meck:seq([
+            meck:val(a),
+            meck:loop([
+                b,
+                meck:raise(throw, c),
+                d
+            ]),
+            % Never returned
+            meck:val(e),
+            meck:raise(exit, f)
+        ])
+    ),
     %% Then
     ?assertEqual(a, Mod:seq(1001)),
     ?assertEqual(b, Mod:seq(1001)),
@@ -727,10 +892,12 @@ expect_loop_in_seq_(Mod) ->
 
 expect_args_exception_(Mod) ->
     %% Given
-    meck:expect(Mod, f, [{[1001], meck:raise(error, a)},
-                         {[1002], meck:raise(throw, b)},
-                         {[1003], meck:raise(exit, c)},
-                         {[1004], meck:val(d)}]),
+    meck:expect(Mod, f, [
+        {[1001], meck:raise(error, a)},
+        {[1002], meck:raise(throw, b)},
+        {[1003], meck:raise(exit, c)},
+        {[1004], meck:val(d)}
+    ]),
     %% When/Then
     ?assertException(error, a, Mod:f(1001)),
     ?assertException(throw, b, Mod:f(1002)),
@@ -755,15 +922,22 @@ loop_multi_(Mod) ->
     Mods = [Mod, mymod2],
     Loop = [a, b, c, d, e],
     ?assertEqual(ok, meck:loop(Mods, l, 2, Loop)),
-    [[?assertEqual(V, M:l(a, b)) || _ <- lists:seq(1, length(Loop)), V <- Loop]
-     || M <- Mods],
+    [
+        [
+            ?assertEqual(V, M:l(a, b))
+         || _ <- lists:seq(1, length(Loop)), V <- Loop
+        ]
+     || M <- Mods
+    ],
     ?assert(meck:validate(Mods)).
 
 expect_args_pattern_override_(Mod) ->
     %% When
-    meck:expect(Mod, f, [{[1, 1],     a},
-                         {[1, '_'],   b},
-                         {['_', '_'], c}]),
+    meck:expect(Mod, f, [
+        {[1, 1], a},
+        {[1, '_'], b},
+        {['_', '_'], c}
+    ]),
     %% Then
     ?assertEqual(a, Mod:f(1, 1)),
     ?assertEqual(b, Mod:f(1, 2)),
@@ -771,9 +945,11 @@ expect_args_pattern_override_(Mod) ->
 
 expect_args_pattern_shadow_(Mod) ->
     %% When
-    meck:expect(Mod, f, [{[1, 1],     a},
-                         {['_', '_'], c},
-                         {[1, '_'],   b}]),
+    meck:expect(Mod, f, [
+        {[1, 1], a},
+        {['_', '_'], c},
+        {[1, '_'], b}
+    ]),
     %% Then
     ?assertEqual(a, Mod:f(1, 1)),
     ?assertEqual(c, Mod:f(1, 2)),
@@ -781,8 +957,10 @@ expect_args_pattern_shadow_(Mod) ->
 
 expect_args_pattern_missing_(Mod) ->
     %% When
-    meck:expect(Mod, f, [{[1, 1],   a},
-                         {[1, '_'], b}]),
+    meck:expect(Mod, f, [
+        {[1, 1], a},
+        {[1, '_'], b}
+    ]),
     %% Then
     ?assertError(function_clause, Mod:f(2, 2)),
     ?assertEqual(a, Mod:f(1, 1)),
@@ -790,17 +968,21 @@ expect_args_pattern_missing_(Mod) ->
 
 expect_args_pattern_invalid_(Mod) ->
     %% When/Then
-    ?assertError({invalid_arity, {{expected, 2},
-                                  {actual, 3},
-                                  {clause, {[1, 2, 3], b}}}},
-                 meck:expect(Mod, f, [{[1, 2],    a},
-                                      {[1, 2, 3], b}])).
+    ?assertError(
+        {invalid_arity, {{expected, 2}, {actual, 3}, {clause, {[1, 2, 3], b}}}},
+        meck:expect(Mod, f, [
+            {[1, 2], a},
+            {[1, 2, 3], b}
+        ])
+    ).
 
 expect_args_matchers_(Mod) ->
     %% When
-    meck:expect(Mod, f, [{[1, meck:is(fun(X) -> X == 1 end)], a},
-                         {[1, meck:is(fun(X) -> X < 3 end)],  b},
-                         {['_', '_'],                         c}]),
+    meck:expect(Mod, f, [
+        {[1, meck:is(fun(X) -> X == 1 end)], a},
+        {[1, meck:is(fun(X) -> X < 3 end)], b},
+        {['_', '_'], c}
+    ]),
     %% Then
     ?assertEqual(a, Mod:f(1, 1)),
     ?assertEqual(b, Mod:f(1, 2)),
@@ -808,9 +990,11 @@ expect_args_matchers_(Mod) ->
 
 expect_ret_specs_(Mod) ->
     %% When
-    meck:expect(Mod, f, [{[1, 1],     meck:seq([a, b, c])},
-                         {[1, '_'],   meck:loop([d, e])},
-                         {['_', '_'], meck:val(f)}]),
+    meck:expect(Mod, f, [
+        {[1, 1], meck:seq([a, b, c])},
+        {[1, '_'], meck:loop([d, e])},
+        {['_', '_'], meck:val(f)}
+    ]),
     %% Then
     ?assertEqual(d, Mod:f(1, 2)),
     ?assertEqual(f, Mod:f(2, 2)),
@@ -856,7 +1040,7 @@ merge_expects_ret_specs_test() ->
     Mod = merge_mod,
     meck:new(Mod, [non_strict, merge_expects]),
     %% When
-    meck:expect(Mod, f, [1, 1],   meck:seq([a, b, c])),
+    meck:expect(Mod, f, [1, 1], meck:seq([a, b, c])),
     meck:expect(Mod, f, [1, '_'], meck:loop([d, e])),
     meck:expect(Mod, f, ['_', '_'], meck:val(f)),
     %% Then
@@ -874,41 +1058,41 @@ merge_expects_ret_specs_test() ->
     meck:unload(Mod).
 
 merge_expects_passthrough_test() ->
-  meck:new(meck_test_module, [passthrough, merge_expects]),
-  %% When
-  meck:expect(meck_test_module, c, [1, 1], meck:seq([a, b, c])),
-  %% Then
-  ?assertEqual({a, b}, meck_test_module:c(a, b)),
-  ?assertEqual(a, meck_test_module:c(1, 1)),
-  ?assertEqual(b, meck_test_module:c(1, 1)),
-  ?assertEqual(c, meck_test_module:c(1, 1)),
+    meck:new(meck_test_module, [passthrough, merge_expects]),
+    %% When
+    meck:expect(meck_test_module, c, [1, 1], meck:seq([a, b, c])),
+    %% Then
+    ?assertEqual({a, b}, meck_test_module:c(a, b)),
+    ?assertEqual(a, meck_test_module:c(1, 1)),
+    ?assertEqual(b, meck_test_module:c(1, 1)),
+    ?assertEqual(c, meck_test_module:c(1, 1)),
 
-  %% When
-  meck:expect(meck_test_module, c, [1, '_'], meck:loop([d, e])),
-  %% Then
-  ?assertEqual({a, b}, meck_test_module:c(a, b)),
-  ?assertEqual(d, meck_test_module:c(1, 2)),
-  ?assertEqual(e, meck_test_module:c(1, 2)),
-  ?assertEqual(d, meck_test_module:c(1, 2)),
-  ?assertEqual(e, meck_test_module:c(1, 2)),
-  %% And
-  ?assertEqual(c, meck_test_module:c(1, 1)),
+    %% When
+    meck:expect(meck_test_module, c, [1, '_'], meck:loop([d, e])),
+    %% Then
+    ?assertEqual({a, b}, meck_test_module:c(a, b)),
+    ?assertEqual(d, meck_test_module:c(1, 2)),
+    ?assertEqual(e, meck_test_module:c(1, 2)),
+    ?assertEqual(d, meck_test_module:c(1, 2)),
+    ?assertEqual(e, meck_test_module:c(1, 2)),
+    %% And
+    ?assertEqual(c, meck_test_module:c(1, 1)),
 
-  %% When
-  meck:expect(meck_test_module, c, ['_', '_'], meck:val(f)),
-  %% Then
-  ?assertEqual(f, meck_test_module:c(a, b)),
-  %% And
-  ?assertEqual(d, meck_test_module:c(1, 2)),
-  ?assertEqual(e, meck_test_module:c(1, 2)),
-  ?assertEqual(d, meck_test_module:c(1, 2)),
-  ?assertEqual(e, meck_test_module:c(1, 2)),
-  ?assertEqual(c, meck_test_module:c(1, 1)),
+    %% When
+    meck:expect(meck_test_module, c, ['_', '_'], meck:val(f)),
+    %% Then
+    ?assertEqual(f, meck_test_module:c(a, b)),
+    %% And
+    ?assertEqual(d, meck_test_module:c(1, 2)),
+    ?assertEqual(e, meck_test_module:c(1, 2)),
+    ?assertEqual(d, meck_test_module:c(1, 2)),
+    ?assertEqual(e, meck_test_module:c(1, 2)),
+    ?assertEqual(c, meck_test_module:c(1, 1)),
 
-  meck:delete(meck_test_module, c, 2),
-  ?assertEqual({1, 1}, meck_test_module:c(1, 1)),
+    meck:delete(meck_test_module, c, 2),
+    ?assertEqual({1, 1}, meck_test_module:c(1, 1)),
 
-  meck:unload(meck_test_module).
+    meck:unload(meck_test_module).
 
 undefined_module_test() ->
     %% When/Then
@@ -919,8 +1103,10 @@ undefined_function_test() ->
     meck:new(meck_test_module),
     %% When/Then
     meck:expect(meck_test_module, b, 0, ok),
-    ?assertError({undefined_function, {meck_test_module, b, 1}},
-                 meck:expect(meck_test_module, b, 1, ok)),
+    ?assertError(
+        {undefined_function, {meck_test_module, b, 1}},
+        meck:expect(meck_test_module, b, 1, ok)
+    ),
     meck:unload(meck_test_module).
 
 call_original_test() ->
@@ -1006,7 +1192,7 @@ passthrough_test() ->
     passthrough_test([]).
 
 passthrough_test(Opts) ->
-    ok = meck:new(meck_test_module, [passthrough|Opts]),
+    ok = meck:new(meck_test_module, [passthrough | Opts]),
     ok = meck:expect(meck_test_module, a, fun() -> c end),
     ?assertEqual(c, meck_test_module:a()),
     ?assertEqual(b, meck_test_module:b()),
@@ -1015,8 +1201,11 @@ passthrough_test(Opts) ->
 
 passthrough_different_arg_test() ->
     ok = meck:new(meck_test_module),
-    ok = meck:expect(meck_test_module, c,
-                     fun(_, _) -> meck:passthrough([x, y]) end),
+    ok = meck:expect(
+        meck_test_module,
+        c,
+        fun(_, _) -> meck:passthrough([x, y]) end
+    ),
     ?assertEqual({x, y}, meck_test_module:c(1, 2)),
     ok = meck:unload(meck_test_module).
 
@@ -1085,15 +1274,18 @@ cover_test() ->
     a = meck_test_module:a(),
     b = meck_test_module:b(),
     {1, 2} = meck_test_module:c(1, 2),
-    {ok, {meck_test_module, {3,0}}} = cover:analyze(meck_test_module, module),
+    {ok, {meck_test_module, {3, 0}}} = cover:analyze(meck_test_module, module),
     run_mock_no_cover_file(meck_test_module),
-    {ok, {meck_test_module, {3,0}}} = cover:analyze(meck_test_module, module).
+    {ok, {meck_test_module, {3, 0}}} = cover:analyze(meck_test_module, module).
 
 cover_options_test_() ->
-    {foreach, fun compile_options_setup/0, fun compile_options_teardown/1,
-     [{with, [T]} || T <- [fun cover_options_/1,
-                           fun cover_options_fail_/1
-                          ]]}.
+    {foreach, fun compile_options_setup/0, fun compile_options_teardown/1, [
+        {with, [T]}
+     || T <- [
+            fun cover_options_/1,
+            fun cover_options_fail_/1
+        ]
+    ]}.
 
 compile_options_setup() ->
     Module = cover_test_module,
@@ -1118,17 +1310,17 @@ cover_options_({_OldPath, Src, Module}) ->
     CompilerOptions = [{i, test_include()}, {d, 'TEST', true}],
     % The option recover feature depends on having the BEAM file
     % available.
-    {ok, _} = compile:file(Src, [{outdir, test_dir()}|CompilerOptions]),
+    {ok, _} = compile:file(Src, [{outdir, test_dir()} | CompilerOptions]),
     {ok, _} = cover:compile(Src, CompilerOptions),
-    a      = Module:a(),
-    b      = Module:b(),
+    a = Module:a(),
+    b = Module:b(),
     {1, 2} = Module:c(1, 2),
     % We get 2 instead of 3 as expected.  Maybe because cover doesn't
     % count include files?
-    ?assertEqual({ok, {Module, {2,0}}}, cover:analyze(Module, module)),
+    ?assertEqual({ok, {Module, {2, 0}}}, cover:analyze(Module, module)),
     run_mock_no_cover_file(Module),
     % 2 instead of 3, as above
-    ?assertEqual({ok, {Module, {2,0}}}, cover:analyze(Module, module)).
+    ?assertEqual({ok, {Module, {2, 0}}}, cover:analyze(Module, module)).
 
 cover_options_fail_({_OldPath, Src, Module}) ->
     %% This may look like the test above but there is a subtle
@@ -1151,12 +1343,12 @@ cover_options_fail_({_OldPath, Src, Module}) ->
     ActualCompileOpts = meck_code:compile_options(Module),
     ?assertEqual({i, test_include()}, lists:keyfind(i, 1, ActualCompileOpts)),
     ?assertEqual({d, 'TEST', true}, lists:keyfind(d, 1, ActualCompileOpts)),
-    a      = Module:a(),
-    b      = Module:b(),
+    a = Module:a(),
+    b = Module:b(),
     {1, 2} = Module:c(1, 2),
-    ?assertEqual({ok, {Module, {2,0}}}, cover:analyze(Module, module)),
+    ?assertEqual({ok, {Module, {2, 0}}}, cover:analyze(Module, module)),
     ok = meck:new(Module, [passthrough]),
-    ok = meck:expect(Module, a, fun () -> c end),
+    ok = meck:expect(Module, a, fun() -> c end),
     ?assertEqual(c, Module:a()),
     ?assertEqual(b, Module:b()),
     ?assertEqual({1, 2}, Module:c(1, 2)),
@@ -1179,7 +1371,7 @@ test_include() -> filename:join(test_dir(), "include").
 
 run_mock_no_cover_file(Module) ->
     ok = meck:new(Module),
-    ok = meck:expect(Module, a, fun () -> c end),
+    ok = meck:expect(Module, a, fun() -> c end),
     ?assertEqual(c, Module:a()),
     ok = meck:unload(Module),
     ?assert(not filelib:is_file(atom_to_list(Module) ++ ".coverdata")).
@@ -1188,18 +1380,22 @@ run_mock_no_cover_file(Module) ->
 %% analysis.
 no_cover_passthrough_test() ->
     {ok, _} = cover:compile("test/meck_test_module.erl"),
-    {ok, {meck_test_module, {0,3}}} = cover:analyze(meck_test_module, module),
+    {ok, {meck_test_module, {0, 3}}} = cover:analyze(meck_test_module, module),
     passthrough_test([no_passthrough_cover]),
-    {ok, {meck_test_module, {0,3}}} = cover:analyze(meck_test_module, module).
+    {ok, {meck_test_module, {0, 3}}} = cover:analyze(meck_test_module, module).
 
 %% @doc Verify that passthrough calls appear in cover analysis.
 cover_passthrough_test() ->
     {ok, _} = cover:compile("test/meck_test_module.erl"),
-    ?assertEqual({ok, {meck_test_module, {0,3}}},
-                 cover:analyze(meck_test_module, module)),
+    ?assertEqual(
+        {ok, {meck_test_module, {0, 3}}},
+        cover:analyze(meck_test_module, module)
+    ),
     passthrough_test([]),
-    ?assertEqual({ok, {meck_test_module, {2,1}}},
-                 cover:analyze(meck_test_module, module)).
+    ?assertEqual(
+        {ok, {meck_test_module, {2, 1}}},
+        cover:analyze(meck_test_module, module)
+    ).
 
 cover_no_meck_original_in_cover_export_test() ->
     {ok, _} = cover:compile("test/meck_test_module.erl"),
@@ -1210,7 +1406,10 @@ cover_no_meck_original_in_cover_export_test() ->
         lists:flatten(
             io_lib:format(
                 "tmp_~b_~p.coverdata",
-                [rand:uniform(100_000), meck_util:original_name(meck_test_module)]
+                [
+                    rand:uniform(100_000),
+                    meck_util:original_name(meck_test_module)
+                ]
             )
         ),
     try
@@ -1223,14 +1422,18 @@ cover_no_meck_original_in_cover_export_test() ->
     ImportedModules = cover:imported_modules(),
     true = is_list(ImportedModules),
     ?assertNot(
-        lists:member(meck_util:original_name(meck_test_module), ImportedModules),
+        lists:member(
+            meck_util:original_name(meck_test_module), ImportedModules
+        ),
         "the meck generated module should not be in the exported cover data"
     ).
 
 cover_path_test() ->
     {ok, _} = cover:compile("test/meck_test_module.erl"),
-    ?assertEqual({ok, {meck_test_module, {0,3}}},
-                 cover:analyze(meck_test_module, module)),
+    ?assertEqual(
+        {ok, {meck_test_module, {0, 3}}},
+        cover:analyze(meck_test_module, module)
+    ),
     ok = meck:new(meck_test_module, [passthrough]),
     ok = meck:expect(meck_test_module, a, fun() -> c end),
     ?assertEqual(c, meck_test_module:a()),
@@ -1240,8 +1443,10 @@ cover_path_test() ->
     try
         ok = file:set_cwd("/tmp"),
         ok = meck:unload(meck_test_module),
-        ?assertEqual({ok, {meck_test_module, {2,1}}},
-                     cover:analyze(meck_test_module, module))
+        ?assertEqual(
+            {ok, {meck_test_module, {2, 1}}},
+            cover:analyze(meck_test_module, module)
+        )
     after
         ok = file:set_cwd(CWD)
     end.
@@ -1276,20 +1481,25 @@ unlink_test() ->
 %% response, but won't crash.
 atomic_unload_test() ->
     ok = meck:new(meck_test_module),
-    ok = meck:expect(meck_test_module, a, fun () -> c end),
+    ok = meck:expect(meck_test_module, a, fun() -> c end),
 
     %% Suspend the meck_proc in order to ensure all messages are in
     %% its inbox in the correct order before it would process them
     Proc = meck_util:proc_name(meck_test_module),
     sys:suspend(Proc),
     StopReq = concurrent_req(
-                Proc,
-                fun () -> ?assertEqual(ok, meck:unload(meck_test_module)) end),
+        Proc,
+        fun() -> ?assertEqual(ok, meck:unload(meck_test_module)) end
+    ),
     SpecReq = concurrent_req(
-                Proc,
-                fun () -> ?assertMatch(V when V =:= a orelse V =:= c,
-                                       meck_test_module:a())
-                end),
+        Proc,
+        fun() ->
+            ?assertMatch(
+                V when V =:= a orelse V =:= c,
+                meck_test_module:a()
+            )
+        end
+    ),
     sys:resume(Proc),
 
     ?assertEqual(normal, wait_concurrent_req(StopReq)),
@@ -1298,17 +1508,23 @@ atomic_unload_test() ->
 %% @doc Exception is thrown when you run expect on a non-existing (and not yet
 %% mocked) module.
 expect_without_new_test() ->
-    ?assertError({not_mocked, othermod},
-                 meck:expect(othermod, test, fun() -> ok end)).
+    ?assertError(
+        {not_mocked, othermod},
+        meck:expect(othermod, test, fun() -> ok end)
+    ).
 
 history_passthrough_test() ->
     ok = meck:new(meck_test_module, [passthrough]),
     ok = meck:expect(meck_test_module, a, fun() -> c end),
     c = meck_test_module:a(),
     b = meck_test_module:b(),
-    ?assertEqual([{self(), {meck_test_module, a, []}, c},
-                  {self(), {meck_test_module, b, []}, b}],
-                 meck:history(meck_test_module)),
+    ?assertEqual(
+        [
+            {self(), {meck_test_module, a, []}, c},
+            {self(), {meck_test_module, b, []}, b}
+        ],
+        meck:history(meck_test_module)
+    ),
     ok = meck:unload(meck_test_module).
 
 multi_test() ->
@@ -1357,8 +1573,10 @@ multi_expects_test() ->
     Mods = [mod1, mod2, mod3],
     ok = meck:new(Mods, [non_strict]),
     ok = meck:expect(Mods, test, 0, ok),
-    ?assertEqual([{mod1, test, 0}, {mod2, test, 0}, {mod3, test, 0}],
-                 lists:sort(meck:expects(Mods))),
+    ?assertEqual(
+        [{mod1, test, 0}, {mod2, test, 0}, {mod3, test, 0}],
+        lists:sort(meck:expects(Mods))
+    ),
     ok = meck:unload(Mods).
 
 multi_reset_test() ->
@@ -1376,8 +1594,13 @@ multi_reset_test() ->
     mod1:test1(),
     mod1:test1(),
     % Then
-    ?assertMatch([{_, {mod1, test1, []}, ok},
-                  {_, {mod1, test1, []}, ok}], meck:history(mod1)),
+    ?assertMatch(
+        [
+            {_, {mod1, test1, []}, ok},
+            {_, {mod1, test1, []}, ok}
+        ],
+        meck:history(mod1)
+    ),
     ?assertMatch([], meck:history(mod2)),
     ?assertMatch([], meck:history(mod3)).
 
@@ -1390,9 +1613,13 @@ code_change_unmodified_state_test() ->
     ?assertEqual({ok, S}, meck_proc:code_change(old_version, S, [])).
 
 remote_meck_test_() ->
-    {foreach, fun remote_setup/0, fun remote_teardown/1,
-     [{with, [T]} || T <- [fun remote_meck_/1,
-                           fun remote_meck_cover_/1]]}.
+    {foreach, fun remote_setup/0, fun remote_teardown/1, [
+        {with, [T]}
+     || T <- [
+            fun remote_meck_/1,
+            fun remote_meck_cover_/1
+        ]
+    ]}.
 
 remote_setup() ->
     [] = os:cmd("epmd -daemon"),
@@ -1433,16 +1660,22 @@ can_mock_sticky_modules_test() ->
 
 meck_reentrant_test() ->
     meck:new(string, [unstick, passthrough]),
-    meck:expect(string, strip, 
-        fun(String) -> meck:passthrough([string:reverse(String)]) end),
+    meck:expect(
+        string,
+        strip,
+        fun(String) -> meck:passthrough([string:reverse(String)]) end
+    ),
     ?assertEqual(string:strip("  ABC  "), "CBA"),
     meck:unload(string).
 
 sticky_directory_test_() ->
-    {foreach, fun sticky_setup/0, fun sticky_teardown/1,
-     [{with, [T]}
-      || T <- [fun can_mock_sticky_module_not_yet_loaded_/1,
-               fun cannot_mock_sticky_module_without_unstick_/1]]}.
+    {foreach, fun sticky_setup/0, fun sticky_teardown/1, [
+        {with, [T]}
+     || T <- [
+            fun can_mock_sticky_module_not_yet_loaded_/1,
+            fun cannot_mock_sticky_module_without_unstick_/1
+        ]
+    ]}.
 
 sticky_setup() ->
     % Find out where the beam file is (purge because it is cover compiled)
@@ -1495,17 +1728,28 @@ can_mock_non_sticky_module_test() ->
 
 cannot_expect_bif_or_autogenerated_test() ->
     ?assertEqual(ok, meck:new(unicode, [unstick, passthrough])),
-    ?assertError({cannot_mock_builtin, {unicode, characters_to_binary, 2}},
-                 meck:expect(unicode, characters_to_binary, 2, doh)),
-    ?assertError({cannot_mock_autogenerated, {unicode, module_info, 0}},
-                 meck:expect(unicode, module_info, 0, doh)),
+    ?assertError(
+        {cannot_mock_builtin, {unicode, characters_to_binary, 2}},
+        meck:expect(unicode, characters_to_binary, 2, doh)
+    ),
+    ?assertError(
+        {cannot_mock_autogenerated, {unicode, module_info, 0}},
+        meck:expect(unicode, module_info, 0, doh)
+    ),
     ?assertEqual(ok, meck:unload(unicode)).
 
 meck_module_attributes_test() ->
     ?assertEqual(ok, meck:new(meck_test_module)),
-    ?assertEqual([foobar], proplists:get_value(tag,
-                                proplists:get_value(attributes,
-                                    meck_test_module:module_info()))),
+    ?assertEqual(
+        [foobar],
+        proplists:get_value(
+            tag,
+            proplists:get_value(
+                attributes,
+                meck_test_module:module_info()
+            )
+        )
+    ),
     ?assertEqual(ok, meck:unload(meck_test_module)).
 
 mock_module_with_deprecated_attribute_test() ->
@@ -1581,9 +1825,11 @@ mock_module_with_dialyzer_attribute_test() ->
         end
     ).
 
-meck_implicit_new_test()->
-    meck:expect(meck_test_module, c, [{[1, 1], foo},
-                                      {['_', '_'], bar}]),
+meck_implicit_new_test() ->
+    meck:expect(meck_test_module, c, [
+        {[1, 1], foo},
+        {['_', '_'], bar}
+    ]),
     ?assertMatch(foo, meck_test_module:c(1, 1)),
     meck:unload().
 
@@ -1624,10 +1870,13 @@ wait_not_called_another_proc_test() ->
     meck:new(test, [non_strict]),
     meck:expect(test, foo, 2, ok),
     %% When
-    test:foo(1, 2), % Called, but not by the expected proc.
+
+    % Called, but not by the expected proc.
+    test:foo(1, 2),
     Pid = erlang:spawn(fun() ->
-                              test:foo(2, 2) % Unexpected first argument
-                       end),
+        % Unexpected first argument
+        test:foo(2, 2)
+    end),
     %% Then
     ?assertError(timeout, meck:wait(1, test, foo, [1, '_'], Pid, 100)),
     %% Clean
@@ -1639,11 +1888,12 @@ wait_called_another_proc_test() ->
     meck:expect(test, foo, 2, ok),
     %% When
     Pid = erlang:spawn(fun() ->
-                              timer:sleep(50),
-                              test:foo(1, 2),
-                              test:foo(2, 2), % Unexpected first argument
-                              test:foo(1, 2)
-                       end),
+        timer:sleep(50),
+        test:foo(1, 2),
+        % Unexpected first argument
+        test:foo(2, 2),
+        test:foo(1, 2)
+    end),
     %% Then
     ?assertMatch(ok, meck:wait(2, test, foo, [1, '_'], Pid, 500)),
     %% Clean
@@ -1666,9 +1916,9 @@ wait_no_history_test() ->
     meck:expect(test, foo, 2, ok),
     %% When
     Pid = erlang:spawn(fun() ->
-                              timer:sleep(50),
-                              test:foo(1, 2)
-                       end),
+        timer:sleep(50),
+        test:foo(1, 2)
+    end),
     %% Then
     ?assertMatch(ok, meck:wait(1, test, foo, [1, '_'], Pid, 500)),
     %% Clean
@@ -1680,16 +1930,30 @@ wait_for_the_same_pattern_on_different_processes_test() ->
     meck:new(test, [non_strict]),
     meck:expect(test, foo, 2, ok),
     Pid1 = erlang:spawn(fun() ->
-                               ?assertMatch(ok,
-                                            meck:wait(2, test, foo,
-                                                      [1, 2], 100))
-                         end),
+        ?assertMatch(
+            ok,
+            meck:wait(
+                2,
+                test,
+                foo,
+                [1, 2],
+                100
+            )
+        )
+    end),
     MonitorRef1 = erlang:monitor(process, Pid1),
     Pid2 = erlang:spawn(fun() ->
-                               ?assertMatch(ok,
-                                            meck:wait(3, test, foo,
-                                                      [1, 2], 100))
-                        end),
+        ?assertMatch(
+            ok,
+            meck:wait(
+                3,
+                test,
+                foo,
+                [1, 2],
+                100
+            )
+        )
+    end),
     MonitorRef2 = erlang:monitor(process, Pid2),
     %% When
     timer:sleep(50),
@@ -1709,16 +1973,30 @@ wait_for_different_patterns_on_different_processes_test() ->
     meck:expect(test, foo, 1, ok),
     meck:expect(test, bar, 2, ok),
     Pid1 = erlang:spawn(fun() ->
-                               ?assertMatch(ok,
-                                            meck:wait(2, test, foo,
-                                                      [1], 100))
-                        end),
+        ?assertMatch(
+            ok,
+            meck:wait(
+                2,
+                test,
+                foo,
+                [1],
+                100
+            )
+        )
+    end),
     MonitorRef1 = erlang:monitor(process, Pid1),
     Pid2 = erlang:spawn(fun() ->
-                               ?assertMatch(ok,
-                                            meck:wait(3, test, bar,
-                                                      [1, 2], 100))
-                        end),
+        ?assertMatch(
+            ok,
+            meck:wait(
+                3,
+                test,
+                bar,
+                [1, 2],
+                100
+            )
+        )
+    end),
     MonitorRef2 = erlang:monitor(process, Pid2),
     %% When
     timer:sleep(50),
@@ -1748,34 +2026,36 @@ wait_purge_expired_tracker_test() ->
     meck:unload().
 
 mocked_test() ->
-  %% At start, no modules should be mocked:
-  [] = meck:mocked(),
+    %% At start, no modules should be mocked:
+    [] = meck:mocked(),
 
-  %% Mocking a new module adds it to the list of mocked modules:
-  meck:new(mocked_test, [non_strict]),
-  [mocked_test] = meck:mocked(),
+    %% Mocking a new module adds it to the list of mocked modules:
+    meck:new(mocked_test, [non_strict]),
+    [mocked_test] = meck:mocked(),
 
-  %% Mocking with implicit `meck:new` also adds to the list of mocked modules:
-  meck:expect(meck_test_module, c, 2, ok),
-  [meck_test_module, mocked_test] = lists:sort(meck:mocked()),
+    %% Mocking with implicit `meck:new` also adds to the list of mocked modules:
+    meck:expect(meck_test_module, c, 2, ok),
+    [meck_test_module, mocked_test] = lists:sort(meck:mocked()),
 
-  meck:new([foo, bar], [non_strict]),
-  [bar, foo, meck_test_module, mocked_test] = lists:sort(meck:mocked()),
+    meck:new([foo, bar], [non_strict]),
+    [bar, foo, meck_test_module, mocked_test] = lists:sort(meck:mocked()),
 
-  ok = meck:unload([foo, meck_test_module]),
-  [bar, mocked_test] = lists:sort(meck:mocked()),
+    ok = meck:unload([foo, meck_test_module]),
+    [bar, mocked_test] = lists:sort(meck:mocked()),
 
-  meck:unload(),
-  %% After unload all, no modules should be mocked again
-  [] = meck:mocked().
+    meck:unload(),
+    %% After unload all, no modules should be mocked again
+    [] = meck:mocked().
 
 meck_passthrough_test_() ->
-    {foreach, fun setup_passthrough/0, fun teardown/1,
-     [{with, [T]} || T <- [
-                           fun delete_passthrough_/1,
-                           fun delete_passthrough_force_/1,
-                           fun expects_passthrough_/1
-                          ]]}.
+    {foreach, fun setup_passthrough/0, fun teardown/1, [
+        {with, [T]}
+     || T <- [
+            fun delete_passthrough_/1,
+            fun delete_passthrough_force_/1,
+            fun expects_passthrough_/1
+        ]
+    ]}.
 
 setup_passthrough() ->
     % Uncomment to run tests with dbg:
@@ -1800,10 +2080,11 @@ delete_passthrough_force_(Mod) ->
 
 expects_passthrough_(Mod) ->
     ok = meck:expect(Mod, test, 2, ok),
-    ?assertEqual([{Mod, a, 0}, {Mod, b, 0}, {Mod, c, 2}, {Mod, test, 2}],
-                 lists:sort(meck:expects(Mod, false))),
+    ?assertEqual(
+        [{Mod, a, 0}, {Mod, b, 0}, {Mod, c, 2}, {Mod, test, 2}],
+        lists:sort(meck:expects(Mod, false))
+    ),
     ?assertEqual([{Mod, test, 2}], meck:expects(Mod, true)).
-
 
 %%=============================================================================
 %% Internal Functions
@@ -1845,10 +2126,9 @@ wait_concurrent_req(Req = {Pid, Monitor}) ->
     receive
         {'DOWN', Monitor, process, Pid, Reason} ->
             Reason
-    after
-        1000 ->
-            exit(Pid, kill),
-            wait_concurrent_req(Req)
+    after 1000 ->
+        exit(Pid, kill),
+        wait_concurrent_req(Req)
     end.
 
 wait_message(Pid, _ExpMsgs, Retries) when Retries < 0 ->
@@ -1856,9 +2136,10 @@ wait_message(Pid, _ExpMsgs, Retries) when Retries < 0 ->
     exit(wait_message_timeout);
 wait_message(Pid, ExpMsgs, Retries) ->
     {message_queue_len, Msgs} = process_info(Pid, message_queue_len),
-    if Msgs >= ExpMsgs ->
+    if
+        Msgs >= ExpMsgs ->
             ok;
-       true ->
+        true ->
             timer:sleep(1),
             wait_message(Pid, ExpMsgs, Retries - 1)
     end.
@@ -1869,14 +2150,15 @@ with_module(Source, Fun) ->
 with_module(Source, Opts, Fun) ->
     Forms = parse_tokens(unicode:characters_to_list(Source), 1, []),
     {ok, Mod, Beam} = compile:forms(Forms),
-    BeamFile = case maps:get(load_from, Opts, memory) of
-        disk ->
-            File = atom_to_list(Mod) ++ ".beam",
-            ok = file:write_file(File, Beam),
-            File;
-        memory ->
-            ""
-    end,
+    BeamFile =
+        case maps:get(load_from, Opts, memory) of
+            disk ->
+                File = atom_to_list(Mod) ++ ".beam",
+                ok = file:write_file(File, Beam),
+                File;
+            memory ->
+                ""
+        end,
     {module, Mod} = code:load_binary(Mod, BeamFile, Beam),
     try
         Fun(Mod)
@@ -1885,10 +2167,11 @@ with_module(Source, Opts, Fun) ->
             true -> meck:unload(Mod);
             false -> ok
         end,
-        _ = case BeamFile of
-            "" -> ok;
-            _ -> file:delete(BeamFile)
-        end,
+        _ =
+            case BeamFile of
+                "" -> ok;
+                _ -> file:delete(BeamFile)
+            end,
         _ = code:purge(Mod),
         _ = code:delete(Mod)
     end.

@@ -89,7 +89,12 @@ capture_different_args_specs() ->
     ?assertMatch(2003, meck:capture(first, test, foo, 3, 2)),
     ?assertMatch(2005, meck:capture(first, test, foo, ['_', '_'], 2)),
     ?assertMatch(2006, meck:capture(first, test, foo, [1006, '_', '_'], 2)),
-    ?assertMatch(2008, meck:capture(first, test, foo, ['_', '_', meck:is(fun(X) -> X > 3006 end)], 2)).
+    ?assertMatch(
+        2008,
+        meck:capture(
+            first, test, foo, ['_', '_', meck:is(fun(X) -> X > 3006 end)], 2
+        )
+    ).
 
 result_different_positions() ->
     meck:expect(test, foo, fun(_, A, _) -> A end),
@@ -105,10 +110,16 @@ result_different_positions() ->
     test:bar(1007, 2007, 3007),
     test:foo(1008, 2008, 3008),
     %% Then
-    ?assertMatch(2003, meck_history:result(first, '_', test, foo, ['_', '_', '_'])),
-    ?assertMatch(2008, meck_history:result(last, '_', test, foo, ['_', '_', '_'])),
+    ?assertMatch(
+        2003, meck_history:result(first, '_', test, foo, ['_', '_', '_'])
+    ),
+    ?assertMatch(
+        2008, meck_history:result(last, '_', test, foo, ['_', '_', '_'])
+    ),
     ?assertMatch(2006, meck_history:result(3, '_', test, foo, ['_', '_', '_'])),
-    ?assertError(not_found, meck_history:result(5, '_', test, foo, ['_', '_', '_'])).
+    ?assertError(
+        not_found, meck_history:result(5, '_', test, foo, ['_', '_', '_'])
+    ).
 
 result_different_args_specs() ->
     meck:expect(test, foo, fun(_, A) -> A end),
@@ -128,21 +139,41 @@ result_different_args_specs() ->
     ?assertMatch(2001, meck_history:result(first, '_', test, foo, '_')),
     ?assertMatch(2003, meck_history:result(first, '_', test, foo, 3)),
     ?assertMatch(2005, meck_history:result(first, '_', test, foo, ['_', '_'])),
-    ?assertMatch(2006, meck_history:result(first, '_', test, foo, [1006, '_', '_'])),
+    ?assertMatch(
+        2006, meck_history:result(first, '_', test, foo, [1006, '_', '_'])
+    ),
     Matcher = meck:is(fun(X) -> X > 3006 end),
-    ?assertMatch(2008, meck_history:result(first, '_', test, foo, ['_', '_', Matcher])).
+    ?assertMatch(
+        2008, meck_history:result(first, '_', test, foo, ['_', '_', Matcher])
+    ).
 
 result_exception() ->
     meck:expect(test, error, fun erlang:error/1),
     meck:expect(test, throw, fun(R) -> throw(R) end),
     meck:expect(test, exit, fun(R) -> exit(R) end),
     %% When
-    try test:error(foo) catch _:_ -> ok end,
-    try test:throw(bar) catch _:_ -> ok end,
-    try test:exit(baz) catch _:_ -> ok end,
+    try
+        test:error(foo)
+    catch
+        _:_ -> ok
+    end,
+    try
+        test:throw(bar)
+    catch
+        _:_ -> ok
+    end,
+    try
+        test:exit(baz)
+    catch
+        _:_ -> ok
+    end,
     %% Then
-    ?assertException(error, foo, meck_history:result(first, '_', test, error, 1)),
-    ?assertException(throw, bar, meck_history:result(first, '_', test, throw, 1)),
+    ?assertException(
+        error, foo, meck_history:result(first, '_', test, error, 1)
+    ),
+    ?assertException(
+        throw, bar, meck_history:result(first, '_', test, throw, 1)
+    ),
     ?assertException(exit, baz, meck_history:result(first, '_', test, exit, 1)),
     ?assertError(not_found, meck_history:result(first, '_', test, foo, 0)).
 
@@ -152,11 +183,13 @@ result_different_caller() ->
     test:foo(1001, 2001, 3001),
     Self = self(),
     Pid = spawn(fun() ->
-                        test:foo(1002, 2002, 3002),
-                        Self ! {self(), done}
-                end),
+        test:foo(1002, 2002, 3002),
+        Self ! {self(), done}
+    end),
     test:foo(1003, 2003, 3003),
-    receive {Pid, done} -> ok end,
+    receive
+        {Pid, done} -> ok
+    end,
     %% Then
     ?assertMatch(2003, meck_history:result(2, self(), test, foo, 3)),
     ?assertMatch(2002, meck_history:result(last, Pid, test, foo, 3)).
@@ -167,18 +200,29 @@ history_kept_while_reloading() ->
     meck:expect(historical, test_fn, fun(Arg) -> {mocked, Arg} end),
     Test = self(),
     Caller = spawn(fun() ->
-        io:format("~nCalls: ~p~n", [lists:reverse(lists:foldl(fun(N, Acc) ->
-            timer:sleep(1),
-            Result = historical:test_fn(N),
-            [{self(), {historical, test_fn, [N]}, Result}|Acc]
-        end, [], lists:seq(1, NumCalls)))]),
+        io:format("~nCalls: ~p~n", [
+            lists:reverse(
+                lists:foldl(
+                    fun(N, Acc) ->
+                        timer:sleep(1),
+                        Result = historical:test_fn(N),
+                        [{self(), {historical, test_fn, [N]}, Result} | Acc]
+                    end,
+                    [],
+                    lists:seq(1, NumCalls)
+                )
+            )
+        ]),
         Test ! {done, self()}
     end),
     [
         meck:expect(historical, test_fn, fun(Arg) -> {mocked2, Arg} end)
-        || _ <- lists:seq(1, 5)
+     || _ <- lists:seq(1, 5)
     ],
 
-    receive {done, Caller} -> ok after 1000 -> error(caller_timeout) end,
+    receive
+        {done, Caller} -> ok
+    after 1000 -> error(caller_timeout)
+    end,
     io:format("History: ~p~n", [meck:history(historical)]),
     ?assertEqual(NumCalls, meck:num_calls(historical, test_fn, '_')).

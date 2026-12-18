@@ -28,9 +28,11 @@
 %%% Definitions
 %%%============================================================================
 
--record(args_matcher, {opt_args_pattern :: opt_args_pattern(),
-                       comp_match_spec :: ets:comp_match_spec(),
-                       has_matchers :: boolean()}).
+-record(args_matcher, {
+    opt_args_pattern :: opt_args_pattern(),
+    comp_match_spec :: ets:comp_match_spec(),
+    has_matchers :: boolean()
+}).
 
 %%%============================================================================
 %%% Types
@@ -51,37 +53,48 @@
 new('_') ->
     MatchSpecItem = meck_util:match_spec_item({'_'}),
     CompMatchSpec = ets:match_spec_compile([MatchSpecItem]),
-    #args_matcher{opt_args_pattern = '_',
-                  comp_match_spec = CompMatchSpec,
-                  has_matchers = false};
+    #args_matcher{
+        opt_args_pattern = '_',
+        comp_match_spec = CompMatchSpec,
+        has_matchers = false
+    };
 new(Arity) when is_number(Arity) ->
     ArgsPattern = lists:duplicate(Arity, '_'),
     MatchSpecItem = meck_util:match_spec_item({ArgsPattern}),
     CompMatchSpec = ets:match_spec_compile([MatchSpecItem]),
-    #args_matcher{opt_args_pattern = ArgsPattern,
-                  comp_match_spec = CompMatchSpec,
-                  has_matchers = false};
+    #args_matcher{
+        opt_args_pattern = ArgsPattern,
+        comp_match_spec = CompMatchSpec,
+        has_matchers = false
+    };
 new(ArgsPattern) when is_list(ArgsPattern) ->
-    {HasMatchers, Pattern} = case strip_off_matchers(ArgsPattern) of
-                                 unchanged ->
-                                     {false, ArgsPattern};
-                                 StrippedArgsSpec ->
-                                     {true, StrippedArgsSpec}
-                             end,
+    {HasMatchers, Pattern} =
+        case strip_off_matchers(ArgsPattern) of
+            unchanged ->
+                {false, ArgsPattern};
+            StrippedArgsSpec ->
+                {true, StrippedArgsSpec}
+        end,
     MatchSpecItem = meck_util:match_spec_item({Pattern}),
     CompMatchSpec = ets:match_spec_compile([MatchSpecItem]),
-    #args_matcher{opt_args_pattern = ArgsPattern,
-                  comp_match_spec = CompMatchSpec,
-                  has_matchers = HasMatchers}.
+    #args_matcher{
+        opt_args_pattern = ArgsPattern,
+        comp_match_spec = CompMatchSpec,
+        has_matchers = HasMatchers
+    }.
 
--spec arity(args_matcher()) -> Arity::non_neg_integer().
-arity(#args_matcher{opt_args_pattern = ArgsPattern}) when is_list(ArgsPattern) ->
+-spec arity(args_matcher()) -> Arity :: non_neg_integer().
+arity(#args_matcher{opt_args_pattern = ArgsPattern}) when
+    is_list(ArgsPattern)
+->
     erlang:length(ArgsPattern).
 
--spec match(Args::[any()], args_matcher()) -> boolean().
-match(Args, #args_matcher{opt_args_pattern = OptArgsPattern,
-                          comp_match_spec = CompMatchSpec,
-                          has_matchers = HasMatchers}) ->
+-spec match(Args :: [any()], args_matcher()) -> boolean().
+match(Args, #args_matcher{
+    opt_args_pattern = OptArgsPattern,
+    comp_match_spec = CompMatchSpec,
+    has_matchers = HasMatchers
+}) ->
     case ets:match_spec_run([{Args}], CompMatchSpec) of
         [] ->
             false;
@@ -96,12 +109,12 @@ match(Args, #args_matcher{opt_args_pattern = OptArgsPattern,
 %%%============================================================================
 
 -spec strip_off_matchers(args_pattern()) ->
-        NewArgsPattern::args_pattern() | unchanged.
+    NewArgsPattern :: args_pattern() | unchanged.
 strip_off_matchers(ArgsPattern) ->
     strip_off_matchers(ArgsPattern, [], false).
 
--spec strip_off_matchers(args_pattern(), Stripped::[any() | '_'], boolean()) ->
-        NewArgsPattern::args_pattern() | unchanged.
+-spec strip_off_matchers(args_pattern(), Stripped :: [any() | '_'], boolean()) ->
+    NewArgsPattern :: args_pattern() | unchanged.
 strip_off_matchers([ArgPattern | Rest], Stripped, HasMatchers) ->
     case meck_matcher:is_matcher(ArgPattern) of
         true ->
@@ -114,7 +127,7 @@ strip_off_matchers([], Stripped, true) ->
 strip_off_matchers([], _Stripped, false) ->
     unchanged.
 
--spec check_by_matchers(Args ::[any()], MaybeMatchers::[any()]) -> boolean().
+-spec check_by_matchers(Args :: [any()], MaybeMatchers :: [any()]) -> boolean().
 check_by_matchers([Arg | RestArgs], [MaybeMatcher | RestMaybeMatchers]) ->
     case meck_matcher:match_ignore(Arg, MaybeMatcher) of
         true ->

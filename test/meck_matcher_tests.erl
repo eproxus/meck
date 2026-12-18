@@ -21,9 +21,10 @@ match_predicate_test() ->
     ?assertMatch(false, meck_matcher:match_ignore(1001, Matcher)).
 
 match_predicate_not_bool_test() ->
-    Matcher = meck_matcher:new(fun(1000) -> true;
+    Matcher = meck_matcher:new(fun
+        (1000) -> true;
         (Other) -> Other
-                               end),
+    end),
     ?assertMatch(true, meck_matcher:match_ignore(1000, Matcher)),
     ?assertMatch(false, meck_matcher:match_ignore(1001, Matcher)).
 
@@ -34,7 +35,12 @@ match_hamcrest_test() ->
 
 match_not_matcher_test() ->
     ?assertMatch(true, meck_matcher:match_ignore(something, '_')),
-    ?assertMatch(true, meck_matcher:match_ignore({1, [2, 3], undefined}, {1, [2, 3], undefined})).
+    ?assertMatch(
+        true,
+        meck_matcher:match_ignore(
+            {1, [2, 3], undefined}, {1, [2, 3], undefined}
+        )
+    ).
 
 predicate_wrong_arity_test() ->
     Predicate = fun(X, Y) -> X == Y end,
@@ -43,6 +49,8 @@ predicate_wrong_arity_test() ->
     ?assertError(_, meck_matcher:new(Predicate)).
 
 is_matcher_test() ->
-    ?assertMatch(true, meck_matcher:is_matcher(meck_matcher:new(fun(X) -> X == 1000 end))),
+    ?assertMatch(
+        true, meck_matcher:is_matcher(meck_matcher:new(fun(X) -> X == 1000 end))
+    ),
     ?assertMatch(false, meck_matcher:is_matcher(fun(X) -> X == 1000 end)),
     ?assertMatch(false, meck_matcher:is_matcher(blah)).

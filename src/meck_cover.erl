@@ -71,7 +71,7 @@ dump_coverdata(Mod) ->
 %% 2. In order to avoid creating temporary files meck needs direct
 %% access to `compile_beams/1' which allows passing a binary.
 alter_cover() ->
-    case lists:member({compile_beams,1}, cover:module_info(exports)) of
+    case lists:member({compile_beams, 1}, cover:module_info(exports)) of
         true ->
             ok;
         false ->
@@ -86,23 +86,23 @@ alter_cover() ->
     fun cover:compile_beams/1.
 
 change_cover_mod_name(CoverTerms, Name) ->
-    {_, Terms} = lists:foldl(fun change_name_in_term/2, {Name,[]}, CoverTerms),
+    {_, Terms} = lists:foldl(fun change_name_in_term/2, {Name, []}, CoverTerms),
     Terms.
 
 change_name_in_term({file, Mod, File}, {Name, Terms}) ->
     Term2 = {file, Name, replace_string(File, Mod, Name)},
-    {Name, [Term2|Terms]};
-change_name_in_term({Bump={bump,_,_,_,_,_},_}=Term, {Name, Terms}) ->
+    {Name, [Term2 | Terms]};
+change_name_in_term({Bump = {bump, _, _, _, _, _}, _} = Term, {Name, Terms}) ->
     Bump2 = setelement(2, Bump, Name),
     Term2 = setelement(1, Term, Bump2),
-    {Name, [Term2|Terms]};
-change_name_in_term({_Mod,Clauses}, {Name, Terms}) ->
+    {Name, [Term2 | Terms]};
+change_name_in_term({_Mod, Clauses}, {Name, Terms}) ->
     Clauses2 = lists:foldl(fun change_name_in_clause/2, {Name, []}, Clauses),
     Term2 = {Name, Clauses2},
-    {Name, [Term2|Terms]}.
+    {Name, [Term2 | Terms]}.
 
 change_name_in_clause(Clause, {Name, NewClauses}) ->
-    {Name, [setelement(1, Clause, Name)|NewClauses]}.
+    {Name, [setelement(1, Clause, Name) | NewClauses]}.
 
 replace_string(File, Old, New) ->
     Old2 = atom_to_list(Old),
@@ -119,7 +119,7 @@ get_terms(Fd, Terms) ->
     % elp:ignore W0026 (unexported_function)
     case cover:get_term(Fd) of
         eof -> Terms;
-        Term -> get_terms(Fd, [Term|Terms])
+        Term -> get_terms(Fd, [Term | Terms])
     end.
 
 write_terms(File, Terms) ->

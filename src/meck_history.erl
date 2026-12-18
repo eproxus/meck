@@ -39,25 +39,38 @@
 %%% Types
 %%%============================================================================
 
--type stack_trace_rec_r14b() :: {Mod::atom(), Func::atom(),
-                                 AriOrArgs::byte() | [any()]}.
+-type stack_trace_rec_r14b() :: {
+    Mod :: atom(), Func :: atom(), AriOrArgs :: byte() | [any()]
+}.
 
--type stack_trace_rec_r15b() :: {Mod::atom(), Func::atom(),
-                                 AriOrArgs::byte() | [any()],
-                                 Location::[{atom(), any()}]}.
+-type stack_trace_rec_r15b() :: {
+    Mod :: atom(),
+    Func :: atom(),
+    AriOrArgs :: byte() | [any()],
+    Location :: [{atom(), any()}]
+}.
 
--type stack_trace_rec_fun() :: {Fun::fun(), AriOrArgs::byte() | [any()],
-                                Location::[{atom(), any()}]}.
+-type stack_trace_rec_fun() :: {
+    Fun :: fun(), AriOrArgs :: byte() | [any()], Location :: [{atom(), any()}]
+}.
 
--type stack_trace() :: [stack_trace_rec_r14b() | stack_trace_rec_r15b() |
-                        stack_trace_rec_fun()].
+-type stack_trace() :: [
+    stack_trace_rec_r14b()
+    | stack_trace_rec_r15b()
+    | stack_trace_rec_fun()
+].
 
--type meck_mfa() :: {Mod::atom(), Func::atom(), Args::[term()]}.
+-type meck_mfa() :: {Mod :: atom(), Func :: atom(), Args :: [term()]}.
 
--type successfull_call() :: {CallerPid::pid(), meck_mfa(), Result::any()}.
+-type successfull_call() :: {CallerPid :: pid(), meck_mfa(), Result :: any()}.
 
--type faulty_call() :: {CallerPid::pid(), meck_mfa(), Class::exit|error|throw,
-                        Reason::term(), stack_trace()}.
+-type faulty_call() :: {
+    CallerPid :: pid(),
+    meck_mfa(),
+    Class :: exit | error | throw,
+    Reason :: term(),
+    stack_trace()
+}.
 
 -type history_record() :: successfull_call() | faulty_call().
 -type history() :: [history_record()].
@@ -71,26 +84,38 @@
 %%% API
 %%%============================================================================
 
--spec get_history(opt_pid(), Mod::atom()) -> history().
+-spec get_history(opt_pid(), Mod :: atom()) -> history().
 get_history('_', Mod) ->
     meck_proc:get_history(Mod);
 get_history(CallerPid, Mod) ->
     ArgsMatcher = meck_args_matcher:new('_'),
-    lists:filter(new_filter(CallerPid, '_', ArgsMatcher),
-                 meck_proc:get_history(Mod)).
+    lists:filter(
+        new_filter(CallerPid, '_', ArgsMatcher),
+        meck_proc:get_history(Mod)
+    ).
 
--spec num_calls(opt_pid(), Mod::atom(), opt_func(),
-                meck_args_matcher:opt_args_spec()) ->
-        non_neg_integer().
+-spec num_calls(
+    opt_pid(),
+    Mod :: atom(),
+    opt_func(),
+    meck_args_matcher:opt_args_spec()
+) ->
+    non_neg_integer().
 num_calls(CallerPid, Mod, OptFunc, OptArgsSpec) ->
     ArgsMatcher = meck_args_matcher:new(OptArgsSpec),
     Filter = new_filter(CallerPid, OptFunc, ArgsMatcher),
     Filtered = lists:filter(Filter, meck_proc:get_history(Mod)),
     length(Filtered).
 
--spec capture(occur(), opt_pid(), Mod::atom(), Func::atom(),
-              meck_args_matcher:opt_args_spec(), ArgNum::pos_integer()) ->
-        ArgValue::any().
+-spec capture(
+    occur(),
+    opt_pid(),
+    Mod :: atom(),
+    Func :: atom(),
+    meck_args_matcher:opt_args_spec(),
+    ArgNum :: pos_integer()
+) ->
+    ArgValue :: any().
 capture(Occur, OptCallerPid, Mod, Func, OptArgsSpec, ArgNum) ->
     ArgsMatcher = meck_args_matcher:new(OptArgsSpec),
     Filter = new_filter(OptCallerPid, Func, ArgsMatcher),
@@ -104,8 +129,13 @@ capture(Occur, OptCallerPid, Mod, Func, OptArgsSpec, ArgNum) ->
             lists:nth(ArgNum, Args)
     end.
 
--spec result(occur(), opt_pid(), Mod::atom(), Func::atom(),
-             meck_args_matcher:opt_args_spec()) -> ResultValue::any().
+-spec result(
+    occur(),
+    opt_pid(),
+    Mod :: atom(),
+    Func :: atom(),
+    meck_args_matcher:opt_args_spec()
+) -> ResultValue :: any().
 result(Occur, OptCallerPid, Mod, Func, OptArgsSpec) ->
     ArgsMatcher = meck_args_matcher:new(OptArgsSpec),
     Filter = new_filter(OptCallerPid, Func, ArgsMatcher),
@@ -120,17 +150,20 @@ result(Occur, OptCallerPid, Mod, Func, OptArgsSpec) ->
     end.
 
 -spec new_filter(opt_pid(), opt_func(), meck_args_matcher:args_matcher()) ->
-        fun((history_record()) -> boolean()).
+    fun((history_record()) -> boolean()).
 new_filter(TheCallerPid, TheFunc, ArgsMatcher) ->
-    fun({CallerPid, {_Mod, Func, Args}, _Result})
-          when (TheFunc == '_' orelse Func == TheFunc) andalso
-               (TheCallerPid == '_' orelse CallerPid == TheCallerPid) ->
+    fun
+        ({CallerPid, {_Mod, Func, Args}, _Result}) when
+            (TheFunc == '_' orelse Func == TheFunc) andalso
+                (TheCallerPid == '_' orelse CallerPid == TheCallerPid)
+        ->
             meck_args_matcher:match(Args, ArgsMatcher);
-       ({CallerPid, {_Mod, Func, Args}, _Class, _Reason, _StackTrace})
-          when (TheFunc == '_' orelse Func == TheFunc) andalso
-               (TheCallerPid == '_' orelse CallerPid == TheCallerPid) ->
+        ({CallerPid, {_Mod, Func, Args}, _Class, _Reason, _StackTrace}) when
+            (TheFunc == '_' orelse Func == TheFunc) andalso
+                (TheCallerPid == '_' orelse CallerPid == TheCallerPid)
+        ->
             meck_args_matcher:match(Args, ArgsMatcher);
-       (_Other) ->
+        (_Other) ->
             false
     end.
 

@@ -32,20 +32,22 @@
 %%% Types
 %%%============================================================================
 
--type func_clause_spec() :: {meck_args_matcher:args_spec(),
-                             meck_ret_spec:ret_spec()}.
+-type func_clause_spec() :: {
+    meck_args_matcher:args_spec(), meck_ret_spec:ret_spec()
+}.
 
--type func_clause() :: {meck_args_matcher:args_matcher(),
-                        meck_ret_spec:ret_spec()}.
+-type func_clause() :: {
+    meck_args_matcher:args_matcher(), meck_ret_spec:ret_spec()
+}.
 
--type func_ari() :: {Func::atom(), Ari::byte()}.
+-type func_ari() :: {Func :: atom(), Ari :: byte()}.
 -type expect() :: {func_ari(), [func_clause()]}.
 
 %%%============================================================================
 %%% API
 %%%============================================================================
 
--spec new(Func::atom(), fun() | [func_clause_spec(), ...]) -> expect().
+-spec new(Func :: atom(), fun() | [func_clause_spec(), ...]) -> expect().
 new(Func, StubFun) when is_function(StubFun) ->
     {arity, Arity} = erlang:fun_info(StubFun, arity),
     Clause = {meck_args_matcher:new(Arity), meck_ret_spec:exec(StubFun)},
@@ -54,10 +56,12 @@ new(Func, ClauseSpecs) when is_list(ClauseSpecs) ->
     {Arity, Clauses} = parse_clause_specs(ClauseSpecs),
     {{Func, Arity}, Clauses}.
 
--spec new(Func::atom(),
-          meck_args_matcher:args_spec(),
-          meck_ret_spec:ret_spec()) ->
-        expect().
+-spec new(
+    Func :: atom(),
+    meck_args_matcher:args_spec(),
+    meck_ret_spec:ret_spec()
+) ->
+    expect().
 new(Func, ArgsSpec, RetSpec) ->
     {Ari, Clause} = parse_clause_spec({ArgsSpec, RetSpec}),
     {{Func, Ari}, [Clause]}.
@@ -80,10 +84,10 @@ is_passthrough({_FuncAri, [{_Matcher, RetSpec}]}) ->
 is_passthrough(_) ->
     false.
 
--spec fetch_result(Args::[any()], expect()) ->
-        {undefined, unchanged} |
-        {meck_ret_spec:result_spec(), unchanged} |
-        {meck_ret_spec:result_spec(), NewExpect::expect()}.
+-spec fetch_result(Args :: [any()], expect()) ->
+    {undefined, unchanged}
+    | {meck_ret_spec:result_spec(), unchanged}
+    | {meck_ret_spec:result_spec(), NewExpect :: expect()}.
 fetch_result(Args, {FuncAri, Clauses}) ->
     case find_matching_clause(Args, Clauses) of
         not_found ->
@@ -93,8 +97,12 @@ fetch_result(Args, {FuncAri, Clauses}) ->
                 {ResultSpec, unchanged} ->
                     {ResultSpec, unchanged};
                 {ResultSpec, NewRetSpec} ->
-                    NewClauses = lists:keyreplace(ArgsMatcher, 1, Clauses,
-                                                  {ArgsMatcher, NewRetSpec}),
+                    NewClauses = lists:keyreplace(
+                        ArgsMatcher,
+                        1,
+                        Clauses,
+                        {ArgsMatcher, NewRetSpec}
+                    ),
                     {ResultSpec, {FuncAri, NewClauses}}
             end
     end.
@@ -103,38 +111,45 @@ fetch_result(Args, {FuncAri, Clauses}) ->
 %%% Internal functions
 %%%============================================================================
 
--spec parse_clause_specs([func_clause_spec()]) -> {Ari::byte(), [func_clause()]}.
+-spec parse_clause_specs([func_clause_spec()]) ->
+    {Ari :: byte(), [func_clause()]}.
 parse_clause_specs([ClauseSpec | Rest]) ->
     {Ari, Clause} = parse_clause_spec(ClauseSpec),
     parse_clause_specs(Rest, Ari, [Clause]).
 
--spec parse_clause_specs([func_clause_spec()],
-                         FirstClauseAri::byte(),
-                         Clauses::[func_clause()]) ->
-        {Ari::byte(), [func_clause()]}.
+-spec parse_clause_specs(
+    [func_clause_spec()],
+    FirstClauseAri :: byte(),
+    Clauses :: [func_clause()]
+) ->
+    {Ari :: byte(), [func_clause()]}.
 parse_clause_specs([ClauseSpec | Rest], FirstClauseAri, Clauses) ->
     {Ari, Clause} = parse_clause_spec(ClauseSpec),
     case Ari of
         FirstClauseAri ->
             parse_clause_specs(Rest, FirstClauseAri, [Clause | Clauses]);
         _ ->
-            erlang:error({invalid_arity, {{expected, FirstClauseAri},
-                                          {actual, Ari},
-                                          {clause, ClauseSpec}}})
+            erlang:error(
+                {invalid_arity, {
+                    {expected, FirstClauseAri},
+                    {actual, Ari},
+                    {clause, ClauseSpec}
+                }}
+            )
     end;
 parse_clause_specs([], FirstClauseAri, Clauses) ->
     {FirstClauseAri, lists:reverse(Clauses)}.
 
 -spec parse_clause_spec(func_clause_spec()) ->
-        {Ari::byte(), func_clause()}.
+    {Ari :: byte(), func_clause()}.
 parse_clause_spec({ArgsSpec, RetSpec}) ->
     ArgsMatcher = meck_args_matcher:new(ArgsSpec),
     Ari = meck_args_matcher:arity(ArgsMatcher),
     Clause = {ArgsMatcher, RetSpec},
     {Ari, Clause}.
 
--spec find_matching_clause(Args::[any()], Defined::[func_clause()]) ->
-        Matching::func_clause() | not_found.
+-spec find_matching_clause(Args :: [any()], Defined :: [func_clause()]) ->
+    Matching :: func_clause() | not_found.
 find_matching_clause(Args, [{ArgsMatcher, RetSpec} | Rest]) ->
     case meck_args_matcher:match(Args, ArgsMatcher) of
         true ->

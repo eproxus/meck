@@ -22,36 +22,60 @@ expect_explicit_values_test() ->
     E = meck_expect:new(blah, [1000, a, {1002, [{<<"b">>, 1003}]}], 2001),
     %% Then
     V2001 = meck_ret_spec:val(2001),
-    ?assertMatch({V2001, _},
-                 meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1001, a, {1002, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1000, b, {1002, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1000, a, {1003, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1000, a, {1002, [{<<"c">>, 1003}]}], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1004}]}], E)).
+    ?assertMatch(
+        {V2001, _},
+        meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1001, a, {1002, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1000, b, {1002, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1000, a, {1003, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1000, a, {1002, [{<<"c">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1004}]}], E)
+    ).
 
 expect_wildcard_test() ->
     %% When
     E = meck_expect:new(blah, [1000, '_', {'_', [{'_', 1003}]}], 2001),
     %% Then
     V2001 = meck_ret_spec:val(2001),
-    ?assertMatch({V2001, _},
-                 meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1001, a, {1002, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({V2001, _},
-                 meck_expect:fetch_result([1000, b, {1002, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({V2001, _},
-                 meck_expect:fetch_result([1000, a, {1003, [{<<"b">>, 1003}]}], E)),
-    ?assertMatch({V2001, _},
-                 meck_expect:fetch_result([1000, a, {1002, [{[1, {2}, 3], 1003}]}], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1004}]}], E)).
+    ?assertMatch(
+        {V2001, _},
+        meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1001, a, {1002, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {V2001, _},
+        meck_expect:fetch_result([1000, b, {1002, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {V2001, _},
+        meck_expect:fetch_result([1000, a, {1003, [{<<"b">>, 1003}]}], E)
+    ),
+    ?assertMatch(
+        {V2001, _},
+        meck_expect:fetch_result([1000, a, {1002, [{[1, {2}, 3], 1003}]}], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1000, a, {1002, [{<<"b">>, 1004}]}], E)
+    ).
 
 expect_matchers_test() ->
     %% Given
@@ -61,8 +85,8 @@ expect_matchers_test() ->
     E = meck_expect:new(blah, [Is1003, LessThen1004], 2001),
     %% Then
     V2001 = meck_ret_spec:val(2001),
-    ?assertMatch({V2001, _},     meck_expect:fetch_result([1003, 1002], E)),
-    ?assertMatch({V2001, _},     meck_expect:fetch_result([1003, 1003], E)),
+    ?assertMatch({V2001, _}, meck_expect:fetch_result([1003, 1002], E)),
+    ?assertMatch({V2001, _}, meck_expect:fetch_result([1003, 1003], E)),
     ?assertMatch({undefined, _}, meck_expect:fetch_result([1003, 1004], E)),
     ?assertMatch({undefined, _}, meck_expect:fetch_result([1002, 1002], E)).
 
@@ -71,29 +95,41 @@ expect_with_matchers_multiclause_test() ->
     Is1003 = meck_matcher:new(fun(X) -> X == 1003 end),
     LessThen1004 = meck_matcher:new(fun(X) -> X < 1004 end),
     %% When
-    E = meck_expect:new(blah, [{['_', Is1003, 1004],         2001},
-                               {['_', Is1003, LessThen1004], 2002},
-                               {['_', '_',    LessThen1004], 2003}]),
+    E = meck_expect:new(blah, [
+        {['_', Is1003, 1004], 2001},
+        {['_', Is1003, LessThen1004], 2002},
+        {['_', '_', LessThen1004], 2003}
+    ]),
     %% Then
     V2001 = meck_ret_spec:val(2001),
-    ?assertMatch({V2001, _},
-                 meck_expect:fetch_result([1002, 1003, 1004], E)),
+    ?assertMatch(
+        {V2001, _},
+        meck_expect:fetch_result([1002, 1003, 1004], E)
+    ),
     V2002 = meck_ret_spec:val(2002),
-    ?assertMatch({V2002, _},
-                 meck_expect:fetch_result([1002, 1003, 1003], E)),
+    ?assertMatch(
+        {V2002, _},
+        meck_expect:fetch_result([1002, 1003, 1003], E)
+    ),
     V2003 = meck_ret_spec:val(2003),
-    ?assertMatch({V2003, _},
-                 meck_expect:fetch_result([1002, 1004, 1003], E)),
-    ?assertMatch({undefined, _},
-                 meck_expect:fetch_result([1002, 1003, 1005], E)).
+    ?assertMatch(
+        {V2003, _},
+        meck_expect:fetch_result([1002, 1004, 1003], E)
+    ),
+    ?assertMatch(
+        {undefined, _},
+        meck_expect:fetch_result([1002, 1003, 1005], E)
+    ).
 
 expect_with_matchers_masked_clause_test() ->
     %% Given
     Is1003 = meck_matcher:new(fun(X) -> X == 1003 end),
     LessThen1004 = meck_matcher:new(fun(X) -> X < 1004 end),
     %% When
-    E = meck_expect:new(blah, [{[Is1003, LessThen1004], 2001},
-                               {[Is1003, Is1003], 2002}]),
+    E = meck_expect:new(blah, [
+        {[Is1003, LessThen1004], 2001},
+        {[Is1003, Is1003], 2002}
+    ]),
     %% Then
     V2001 = meck_ret_spec:val(2001),
     ?assertMatch({V2001, _}, meck_expect:fetch_result([1003, 1003], E)).

@@ -3,9 +3,10 @@
 -include_lib("eunit/include/eunit.hrl").
 
 on_load_test_() ->
-    {foreach, fun setup/0, fun teardown/1,
-     [fun no_enable_on_load/0,
-      fun enable_on_load/0]}.
+    {foreach, fun setup/0, fun teardown/1, [
+        fun no_enable_on_load/0,
+        fun enable_on_load/0
+    ]}.
 
 setup() ->
     ok.
@@ -21,9 +22,9 @@ no_enable_on_load() ->
     receive
         on_load_called -> erlang:error(unexpected_call_to_on_load)
     after 100 ->
-              % Use a relatively short timeout, because the happy path goes
-              % through here.
-              ok
+        % Use a relatively short timeout, because the happy path goes
+        % through here.
+        ok
     end.
 
 enable_on_load() ->
@@ -34,7 +35,7 @@ enable_on_load() ->
     receive
         on_load_called -> ok
     after 200 ->
-              % Use a longer timeout, because testing for not-called is harder,
-              % and this is the sad path.
-              erlang:error(expected_call_to_on_load)
+        % Use a longer timeout, because testing for not-called is harder,
+        % and this is the sad path.
+        erlang:error(expected_call_to_on_load)
     end.

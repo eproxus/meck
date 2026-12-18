@@ -18,8 +18,17 @@ run(Mod, N) ->
     run("new+unload", ?MODULE, new_unload, [Mod, test, [non_strict]], N),
     Mod:new(test, [non_strict]),
     run("expect/3", Mod, expect, [test, normal, fun() -> ok end], N),
-    run("expect/3+args", Mod, expect, [test, normal_args,
-      fun(_, _) -> ok end], N),
+    run(
+        "expect/3+args",
+        Mod,
+        expect,
+        [
+            test,
+            normal_args,
+            fun(_, _) -> ok end
+        ],
+        N
+    ),
     run("expect/4", Mod, expect, [test, shortcut, 0, ok], N),
     run("expect/4+args", Mod, expect, [test, shortcut_args, 2, ok], N),
 
@@ -69,4 +78,4 @@ test_loop(_M, _F, _A, 0, List) ->
     List;
 test_loop(M, F, A, N, List) ->
     {T, _Result} = timer:tc(M, F, A),
-    test_loop(M, F, A, N - 1, [T|List]).
+    test_loop(M, F, A, N - 1, [T | List]).

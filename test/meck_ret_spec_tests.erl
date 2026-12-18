@@ -18,14 +18,13 @@
 -include_lib("eunit/include/eunit.hrl").
 
 ret_spec_test_() ->
-    {foreach, fun setup/0, fun teardown/1,
-     [fun passthrough/0,
-      fun explicit_exec/0,
-      fun exec/0,
-      fun deep_exec/0,
-      fun invalid_arity_exec/0
-     ]
-    }.
+    {foreach, fun setup/0, fun teardown/1, [
+        fun passthrough/0,
+        fun explicit_exec/0,
+        fun exec/0,
+        fun deep_exec/0,
+        fun invalid_arity_exec/0
+    ]}.
 
 setup() ->
     %% Given
@@ -56,12 +55,16 @@ exec() ->
 
 deep_exec() ->
     %% When
-    meck:expect(meck_test_module, c, 2, meck_ret_spec:seq([fun(A, B) -> {B, A} end])),
+    meck:expect(
+        meck_test_module, c, 2, meck_ret_spec:seq([fun(A, B) -> {B, A} end])
+    ),
     %% Then
     ?assertEqual({3, 1}, meck_test_module:c(1, 3)).
 
 invalid_arity_exec() ->
     %% When
-    meck:expect(meck_test_module, c, 2, meck_ret_spec:seq([fun(A, B) -> {B, A} end])),
+    meck:expect(
+        meck_test_module, c, 2, meck_ret_spec:seq([fun(A, B) -> {B, A} end])
+    ),
     %% Then
     ?assertError(undef, meck_test_module:c(1, 2, 3)).

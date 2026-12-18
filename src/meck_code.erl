@@ -50,8 +50,9 @@ abstract_code(BeamFile) ->
     end.
 
 -spec add_exports([export()], erlang_form()) -> erlang_form().
-add_exports(Exports, [{attribute, Line, export, OrigExports} | Forms])
-  when is_list(OrigExports) ->
+add_exports(Exports, [{attribute, Line, export, OrigExports} | Forms]) when
+    is_list(OrigExports)
+->
     [{attribute, Line, export, OrigExports ++ Exports} | Forms];
 add_exports(Exports, [Form | Forms]) ->
     [Form | add_exports(Exports, Forms)].
@@ -61,7 +62,7 @@ beam_file(Module) ->
     % code:which/1 cannot be used for cover_compiled modules
     case code:get_object_code(Module) of
         {_, Binary, _Filename} -> Binary;
-        error                  -> throw({object_code_not_found, Module})
+        error -> throw({object_code_not_found, Module})
     end.
 
 -spec compile_and_load_forms(erlang_form()) -> binary().
@@ -69,7 +70,7 @@ compile_and_load_forms(AbsCode) -> compile_and_load_forms(AbsCode, []).
 
 -spec compile_and_load_forms(erlang_form(), compile_options()) -> binary().
 compile_and_load_forms(AbsCode, Opts) ->
-    case compile:forms(AbsCode, [return_errors|Opts]) of
+    case compile:forms(AbsCode, [return_errors | Opts]) of
         {ok, ModName, Binary} when is_binary(Binary) ->
             load_binary(ModName, Binary),
             Binary;
@@ -84,12 +85,12 @@ compile_and_load_forms(AbsCode, Opts) ->
 compile_options(BeamFile) when is_binary(BeamFile) ->
     case beam_lib:chunks(BeamFile, [compile_info]) of
         {ok, {_, [{compile_info, Info}]}} ->
-          filter_options(proplists:get_value(options, Info));
+            filter_options(proplists:get_value(options, Info));
         _ ->
             []
     end;
 compile_options(Module) ->
-  filter_options(proplists:get_value(options, Module:module_info(compile))).
+    filter_options(proplists:get_value(options, Module:module_info(compile))).
 
 enable_on_load(Forms, false) ->
     [on_load_to_export(Form) || Form <- Forms];
@@ -111,7 +112,7 @@ on_load_to_export(Other) ->
 
 load_binary(Name, Binary) ->
     case code:load_binary(Name, "", Binary) of
-        {module, Name}  -> ok;
+        {module, Name} -> ok;
         {error, Reason} -> exit({error_loading_module, Name, Reason})
     end.
 
@@ -125,21 +126,25 @@ load_binary(Name, Binary) ->
 %
 % The -MMD option (makedep_side_effect) needs to be removed, otherwise
 % the compiler will attempt to generate a dependency file.
-filter_options (Options) ->
+filter_options(Options) ->
     case Options of
-        undefined -> [];
-        _ -> lists:filter(
-               fun({parse_transform,_})  -> false;
-                  (makedep_side_effect)  -> false;
-                  (from_core)            -> false;
-                  (_)                    -> true
-               end, Options)
+        undefined ->
+            [];
+        _ ->
+            lists:filter(
+                fun
+                    ({parse_transform, _}) -> false;
+                    (makedep_side_effect) -> false;
+                    (from_core) -> false;
+                    (_) -> true
+                end,
+                Options
+            )
     end.
 
 rename_module_in_form({attribute, Line, AttrName, AttrData}, Old, New) ->
     {attribute, Line, AttrName,
-        rename_module_in_attribute(AttrName, AttrData, Old, New)
-    };
+        rename_module_in_attribute(AttrName, AttrData, Old, New)};
 rename_module_in_form(Form, _Old, _New) ->
     Form.
 
