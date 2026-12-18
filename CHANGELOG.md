@@ -9,6 +9,13 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 *None*.
 
+## [1.2.2] - 2026-12-18
+
+### Fixed
+
+- Skip `-unsafe` attribute when generating mocks on Erlang/OTP 29 ([\#277](https://github.com/eproxus/meck/issues/277))
+- Fix ExDoc documentation warnings and broken links
+
 ## [1.2.1] - 2026-12-16
 
 ### Fixed
@@ -388,7 +395,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 - dialyzer unmatched return errors ([\#24](https://github.com/eproxus/meck/issues/24))
 
-[Unreleased]: https://github.com/eproxus/meck/compare/v1.2.1...HEAD
+[Unreleased]: https://github.com/eproxus/meck/compare/v1.2.2...HEAD
+[1.2.2]: https://github.com/eproxus/meck/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/eproxus/meck/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/eproxus/meck/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/eproxus/meck/compare/v1.1.0...v1.1.1
