@@ -1,9 +1,9 @@
 [tools]
 erlang = "29.1"
 rebar = "3.28.1"
+arbitre = "latest"
 gh = "latest"
 glow = "latest"
-"github:jdx/arbitre" = "2"
 markdownlint-cli2 = "latest"
 shellcheck = "latest"
 yamllint = "latest"
@@ -47,7 +47,7 @@ run = "yamllint --strict -c .yamllint.yml ."
 
 [tasks."verify:actions"]
 description = "Lint GitHub Actions workflows"
-run = "jactionlint"
+run = 'arbitre --profile pedantic --strict-exit --format "${ARBITRE_FORMAT:-text}"'
 
 [tasks."verify:mise"]
 description = "Check mise.toml formatting"
