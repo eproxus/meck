@@ -352,7 +352,7 @@ handle_call(
 ) ->
     check_if_being_reloaded(S),
     FuncAri = {Func, Ari} = meck_expect:func_ari(Expect),
-    case validate_expect(Mod, Func, Ari, S#state.can_expect) of
+    case validate_expect(Mod, Func, Ari, CanExpect) of
         ok ->
             case
                 store_expect(
@@ -361,8 +361,7 @@ handle_call(
                     Expect,
                     Expects,
                     MergeExpects,
-                    Passthrough,
-                    CanExpect
+                    Passthrough
                 )
             of
                 {no_compile, NewExpects} ->
@@ -382,22 +381,12 @@ handle_call(
     S = #state{
         mod = Mod,
         expects = Expects,
-        passthrough = PassThrough,
-        can_expect = CanExpect
+        passthrough = PassThrough
     }
 ) ->
     check_if_being_reloaded(S),
     ErasePassThrough = Force orelse (not PassThrough),
-    case
-        do_delete_expect(
-            Mod,
-            {Func, Ari},
-            Expects,
-            ErasePassThrough,
-            PassThrough,
-            CanExpect
-        )
-    of
+    case do_delete_expect(Mod, {Func, Ari}, Expects, ErasePassThrough) of
         {no_compile, NewExpects} ->
             {reply, ok, S#state{expects = NewExpects}};
         {CompilerPid, NewExpects} ->
@@ -723,8 +712,6 @@ gen_server(Func, Mod, Msg) ->
 -spec check_if_being_reloaded(#state{}) -> ok.
 check_if_being_reloaded(#state{reload = undefined}) ->
     ok;
-check_if_being_reloaded(#state{passthrough = true}) ->
-    ok;
 check_if_being_reloaded(_S) ->
     erlang:error(concurrent_reload).
 
@@ -773,14 +760,14 @@ validate_expect(Mod, Func, Ari, CanExpect) ->
     meck_expect:expect(),
     Expects :: meck_dict(),
     MergeExpects :: boolean(),
-    Passthrough :: boolean(),
-    CanExpect :: term()
+    Passthrough :: boolean()
 ) ->
     {CompilerPidOrNoCompile :: no_compile | pid(), NewExpects :: meck_dict()}.
-store_expect(Mod, FuncAri, Expect, Expects, true, PassThrough, CanExpect) ->
+store_expect(Mod, FuncAri, Expect, Expects, MergeExpects, PassThrough) ->
+    WasExported = dict:is_key(FuncAri, Expects),
     NewExpects =
-        case dict:is_key(FuncAri, Expects) of
-            true ->
+        case {MergeExpects, WasExported} of
+            {true, true} ->
                 {FuncAri, ExistingClauses} = dict:fetch(FuncAri, Expects),
                 {FuncAri, NewClauses} = Expect,
                 ToStore =
@@ -797,60 +784,45 @@ store_expect(Mod, FuncAri, Expect, Expects, true, PassThrough, CanExpect) ->
                             )
                     end,
                 dict:store(FuncAri, {FuncAri, ToStore}, Expects);
-            false ->
+            _ ->
                 dict:store(FuncAri, Expect, Expects)
         end,
-    {
-        compile_expects_if_needed(Mod, NewExpects, PassThrough, CanExpect),
-        NewExpects
-    };
-store_expect(Mod, FuncAri, Expect, Expects, false, PassThrough, CanExpect) ->
-    NewExpects = dict:store(FuncAri, Expect, Expects),
-    {
-        compile_expects_if_needed(Mod, NewExpects, PassThrough, CanExpect),
-        NewExpects
-    }.
+    {compile_expects_if_needed(Mod, NewExpects, not WasExported), NewExpects}.
 
 -spec do_delete_expect(
     Mod :: atom(),
     meck_expect:func_ari(),
     Expects :: meck_dict(),
-    ErasePassThrough :: boolean(),
-    Passthrough :: boolean(),
-    CanExpect :: term()
+    ErasePassThrough :: boolean()
 ) ->
     {CompilerPid :: no_compile | pid(), NewExpects :: meck_dict()}.
-do_delete_expect(
-    Mod, FuncAri, Expects, ErasePassThrough, Passthrough, CanExpect
-) ->
-    NewExpects =
+do_delete_expect(Mod, FuncAri, Expects, ErasePassThrough) ->
+    WasExported = dict:is_key(FuncAri, Expects),
+    {NeedsCompile, NewExpects} =
         case ErasePassThrough of
             true ->
-                dict:erase(FuncAri, Expects);
+                {WasExported, dict:erase(FuncAri, Expects)};
             false ->
-                dict:store(
-                    FuncAri,
-                    meck_expect:new_passthrough(FuncAri),
-                    Expects
-                )
+                {
+                    not WasExported,
+                    dict:store(
+                        FuncAri,
+                        meck_expect:new_passthrough(FuncAri),
+                        Expects
+                    )
+                }
         end,
-    {
-        compile_expects_if_needed(Mod, NewExpects, Passthrough, CanExpect),
-        NewExpects
-    }.
+    {compile_expects_if_needed(Mod, NewExpects, NeedsCompile), NewExpects}.
 
 -spec compile_expects_if_needed(
     Mod :: atom(),
     Expects :: meck_dict(),
-    Passthrough :: boolean(),
-    CanExpect :: term()
+    NeedsCompile :: boolean()
 ) ->
     CompilerPidOrNoCompile :: no_compile | pid().
-compile_expects_if_needed(_Mod, _Expects, true, CanExpect) when
-    CanExpect =/= any
-->
+compile_expects_if_needed(_Mod, _Expects, false) ->
     no_compile;
-compile_expects_if_needed(Mod, Expects, _, _) ->
+compile_expects_if_needed(Mod, Expects, true) ->
     compile_expects(Mod, Expects).
 
 -spec compile_expects(Mod :: atom(), Expects :: meck_dict()) ->

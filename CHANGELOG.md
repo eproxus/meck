@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ### Fixed
 
+- Recompile strict passthrough mocks when force-deleting or re-adding functions
+  ([\#238](https://github.com/eproxus/meck/issues/238))
 - Allow `unstick` option on non-existing modules with `non_strict` and raise
   `undefined_module` instead of crashing when `non_strict` is omitted
   ([\#255](https://github.com/eproxus/meck/issues/255))

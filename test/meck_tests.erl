@@ -2127,12 +2127,27 @@ meck_passthrough_test_() ->
         ]
     ]}.
 
+meck_passthrough_strict_test_() ->
+    {foreach, fun setup_passthrough_strict/0, fun teardown/1, [
+        {with, [T]}
+     || T <- [
+            fun delete_passthrough_/1,
+            fun delete_passthrough_force_/1,
+            fun delete_passthrough_force_reexpect_/1,
+            fun delete_passthrough_force_restore_/1
+        ]
+    ]}.
+
 setup_passthrough() ->
     % Uncomment to run tests with dbg:
     % dbg:tracer(),
     % dbg:p(all, call),
     % dbg:tpl(meck, []),
     ok = meck:new(meck_test_module, [passthrough, non_strict]),
+    meck_test_module.
+
+setup_passthrough_strict() ->
+    ok = meck:new(meck_test_module, [passthrough]),
     meck_test_module.
 
 delete_passthrough_(Mod) ->
@@ -2143,9 +2158,27 @@ delete_passthrough_(Mod) ->
     ?assert(meck:validate(Mod)).
 
 delete_passthrough_force_(Mod) ->
+    ?assert(erlang:function_exported(Mod, c, 2)),
     ok = meck:expect(Mod, c, 2, ok),
     ?assertEqual(ok, meck:delete(Mod, c, 2, true)),
-    ?assertError(undef, Mod:test(a, b)),
+    ?assertNot(erlang:function_exported(Mod, c, 2)),
+    ?assertError(undef, Mod:c(a, b)),
+    ?assert(meck:validate(Mod)).
+
+delete_passthrough_force_reexpect_(Mod) ->
+    ?assertEqual(ok, meck:delete(Mod, c, 2, true)),
+    ?assertNot(erlang:function_exported(Mod, c, 2)),
+    ok = meck:expect(Mod, c, 2, mocked),
+    ?assert(erlang:function_exported(Mod, c, 2)),
+    ?assertEqual(mocked, Mod:c(a, b)),
+    ?assert(meck:validate(Mod)).
+
+delete_passthrough_force_restore_(Mod) ->
+    ?assertEqual(ok, meck:delete(Mod, c, 2, true)),
+    ?assertNot(erlang:function_exported(Mod, c, 2)),
+    ?assertEqual(ok, meck:delete(Mod, c, 2)),
+    ?assert(erlang:function_exported(Mod, c, 2)),
+    ?assertEqual({a, b}, Mod:c(a, b)),
     ?assert(meck:validate(Mod)).
 
 expects_passthrough_(Mod) ->
