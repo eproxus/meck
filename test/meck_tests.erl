@@ -1335,6 +1335,8 @@ cover_options_test_() ->
 
 compile_options_setup() ->
     Module = cover_test_module,
+    code:purge(Module),
+    code:delete(Module),
     % Our test module won't compile without compiler options that
     % rebar won't give it, thus the rename dance.
     Src = test_file(Module, ".erl"),
@@ -1345,8 +1347,6 @@ compile_options_setup() ->
 
 compile_options_teardown({OldPath, Src, Module}) ->
     file:rename(Src, test_file(Module, ".dontcompile")),
-    code:purge(Module),
-    code:delete(Module),
     code:set_path(OldPath).
 
 cover_options_({_OldPath, Src, Module}) ->
@@ -1717,8 +1717,9 @@ remote_meck_cover_({_Pid, Node, Mod}) ->
     {ok, Mod} = cover:compile(test_file(Mod, ".erl")),
     {ok, _Nodes} = cover:start([Node]),
     try
-        ?assertEqual(ok, rpc:call(Node, meck, new, [Mod]))
+        ?assertEqual(ok, rpc:call(Node, meck, new, [Mod, [no_link]]))
     after
+        _ = rpc:call(Node, meck, unload, [Mod]),
         _ = cover:stop([Node])
     end.
 
