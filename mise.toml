@@ -71,23 +71,104 @@ run = "rebar3 eunit"
 description = "Verify working copy has no uncommitted changes"
 run = """
 set -eu
-if [ -n "$(git status --short)" ]; then
+STATUS=$(git status --short)
+if [ -n "${STATUS}" ]; then
   echo "fatal: dirty repository" >&2
   exit 1
 fi
 """
 
+[tasks."release:fetch"]
+description = "Fetch origin and fast-forward tracked bookmarks"
+hide = true
+run = """
+set -eu
+if jj root >/dev/null 2>&1; then
+  jj git fetch
+else
+  git fetch origin
+fi
+"""
+
+[tasks."release:check-origin"]
+description = "Verify HEAD is a fast-forward of origin/main"
+depends = ["release:fetch"]
+run = """
+set -eu
+if ! git merge-base --is-ancestor origin/main HEAD; then
+  echo "fatal: HEAD is not a descendant of origin/main" >&2
+  echo "hint: rebase the release commit onto main@origin and rerun" >&2
+  exit 1
+fi
+"""
+
+[tasks."release:prepare"]
+description = "Move unreleased changelog entries to a release and commit"
+depends = ["release:check-clean"]
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+run = '''
+set -eu
+VSN="${usage_version}"
+TMP=$(mktemp)
+awk -v vsn="${VSN}" -v date="$(date +%Y-%m-%d)" '
+  function flush() {
+    while (n > 0 && body[n] == "") n--
+    if (n == 0 || (n == 1 && body[1] == "*None*.")) {
+      print "fatal: CHANGELOG.md has no unreleased entries" > "/dev/stderr"
+      failed = 1
+      exit 1
+    }
+    printf "## [Unreleased]\n\n*None*.\n\n## [%s] - %s\n\n", vsn, date
+    for (i = 1; i <= n; i++) print body[i]
+    print ""
+    done = 1
+  }
+  index($0, "## [" vsn "]") == 1 {
+    print "fatal: CHANGELOG.md already has a section for " vsn > "/dev/stderr"
+    failed = 1
+    exit 1
+  }
+  $0 == "## [Unreleased]" { in_unreleased = 1; next }
+  in_unreleased && /^## \[/ { in_unreleased = 0; flush() }
+  in_unreleased {
+    if (n == 0 && $0 == "") next
+    body[++n] = $0
+    next
+  }
+  match($0, /^\[Unreleased\]: .*\/compare\//) {
+    base = substr($0, 1, RLENGTH)
+    rest = substr($0, RLENGTH + 1)
+    prev = substr(rest, 1, index(rest, "...") - 1)
+    sub(/^\[Unreleased\]: /, "", base)
+    print "[Unreleased]: " base "v" vsn "...HEAD"
+    print "[" vsn "]: " base prev "...v" vsn
+    linked = 1
+    next
+  }
+  { print }
+  END {
+    if (failed) exit 1
+    if (!done || !linked) {
+      print "fatal: CHANGELOG.md has no Unreleased section or link" > "/dev/stderr"
+      exit 1
+    }
+  }
+' CHANGELOG.md > "${TMP}" || { rm -f "${TMP}"; exit 1; }
+mv "${TMP}" CHANGELOG.md
+if jj root >/dev/null 2>&1; then
+  jj commit -m "docs: Version ${VSN}" CHANGELOG.md
+else
+  git commit -m "docs: Version ${VSN}" CHANGELOG.md
+fi
+'''
+
 [tasks."release:check"]
 description = "Verify repository is ready to release"
-depends = ["release:check-clean", "verify", "test"]
+depends = ["release:check-clean", "release:check-origin", "verify", "test"]
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
 run = """
 set -eu
 mise run -q release:notes "${usage_version}" >/dev/null
-if [ "$(git rev-parse HEAD)" != "$(git rev-parse main)" ]; then
-  echo "fatal: HEAD does not match main" >&2
-  exit 1
-fi
 if ! gh auth status >/dev/null 2>&1; then
   echo "fatal: gh is not authenticated" >&2
   exit 1
@@ -95,14 +176,16 @@ fi
 """
 
 [tasks."release:tag"]
-description = "Create a signed release tag"
+description = "Create a signed release tag on HEAD"
+hide = true
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
 run = 'git tag -s "v${usage_version}" -m "Version ${usage_version}"'
 
 [tasks."release:push"]
-description = "Push main and the release tag"
+description = "Push HEAD to main and the release tag atomically"
+hide = true
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
-run = 'git push origin main "v${usage_version}"'
+run = 'git push --atomic origin HEAD:refs/heads/main "v${usage_version}"'
 
 [tasks."release:notes"]
 description = "Print changelog notes for a release"
@@ -151,8 +234,14 @@ else
   VSN="${TAG#v}"
 fi
 NOTES=$(mise run -q release:notes "${VSN}")
+COMMITS=$(git log --oneline origin/main..HEAD)
 echo "Release: ${TAG}"
 echo "Commit:  $(git log -1 --format='%H %s')"
+if [ -n "${COMMITS}" ]; then
+  echo ""
+  echo "Commits to push to origin/main:"
+  printf '%s\n' "${COMMITS}"
+fi
 echo ""
 printf '%s\n' "${NOTES}" | glow
 """
@@ -185,13 +274,29 @@ mise run release:github
 """
 
 [tasks."release:ship"]
-description = "Tag, push, and publish a checked release"
+description = "Preview, tag, push, and publish a checked release"
+usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
+run = """
+set -eu
+mise run release:preview "${usage_version}"
+mise run release:do-ship "${usage_version}"
+"""
+
+[tasks."release:do-ship"]
+description = "Confirm, tag, push, and publish a checked release"
+hide = true
 usage = 'arg "<version>" help="Release version without v prefix (e.g. 1.2.1)"'
 confirm = "Tag, push to origin, and publish this release to Hex and GitHub?"
 run = """
 set -eu
 mise run release:tag "${usage_version}"
-mise run release:push "${usage_version}"
+if ! mise run release:push "${usage_version}"; then
+  git tag -d "v${usage_version}"
+  echo "fatal: push to origin was rejected" >&2
+  echo "hint: rebase the release commit onto main@origin and rerun" >&2
+  exit 1
+fi
+mise run release:fetch
 mise run clean
 rebar3 hex publish
 mise run release:github "${usage_version}"
@@ -204,6 +309,5 @@ run = """
 set -eu
 mise run clean
 mise run release:check "${usage_version}"
-mise run release:preview "${usage_version}"
 mise run release:ship "${usage_version}"
 """
