@@ -49,7 +49,8 @@ Include tests covering any new feature.
 
 ### Code style
 
-- Keep lines at most 80 characters long.
+- Format Erlang files and `mise.toml` with `mise run format` (`erlfmt` with an
+  80-character line limit and `mise fmt`).
 - Export functions one by one in separate `-export` attributes.
 - Document added or changed external API functions via EDoc.
 - Add type specifications where appropriate.

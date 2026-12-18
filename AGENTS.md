@@ -7,9 +7,10 @@ Meck is a mocking library for Erlang.
 Run checks and tests through `mise`:
 
 - `mise run test`: Run the EUnit test suite.
-- `mise run verify`: Run compilation, Xref, Dialyzer, ELP, eqWAlizer, and
-  linters.
-- `mise run lint`: Run Markdown, YAML, and GitHub Actions linters.
+- `mise run format`: Format Erlang files and `mise.toml`.
+- `mise run verify`: Run compilation, formatting, Xref, Dialyzer, ELP,
+  eqWAlizer, and linters.
+- `mise run lint`: Run Markdown, YAML, GitHub Actions, and `mise.toml` checks.
 
 ## Conventions
 

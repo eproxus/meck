@@ -29,8 +29,10 @@ rebar3 dialyzer
 description = "Run ELP lint and eqWAlizer checks"
 # elp runs rebar3, which cannot run concurrently.
 wait_for = ["verify:rebar"]
+# Scope lint to src/ and test/ so ELP does not scan rebar3 plugins under _build/.
 run = """
-elp lint --no-connect --format "${ELP_FORMAT:-json}"
+elp lint --no-connect --path src --format "${ELP_FORMAT:-json}"
+elp lint --no-connect --path test --format "${ELP_FORMAT:-json}"
 elp eqwalize-all --no-connect --bail-on-error --format "${ELP_FORMAT:-json}"
 """
 
@@ -46,13 +48,24 @@ run = "yamllint --strict -c .yamllint.yml ."
 description = "Lint GitHub Actions workflows"
 run = "jactionlint"
 
+[tasks."verify:mise"]
+description = "Check mise.toml formatting"
+run = "mise fmt --check"
+
 [tasks.lint]
 description = "Run OTP-independent linters"
-depends = ["verify:markdown", "verify:yaml", "verify:actions"]
+depends = ["verify:markdown", "verify:yaml", "verify:actions", "verify:mise"]
 
 [tasks.verify]
 description = "Run all verification checks"
 depends = ["verify:rebar", "verify:elp", "lint"]
+
+[tasks.format]
+description = "Format Erlang and mise files"
+run = """
+rebar3 fmt
+mise fmt
+"""
 
 [tasks.clean]
 description = "Remove build artifacts"
