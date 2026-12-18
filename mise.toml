@@ -19,6 +19,7 @@ elp-{{ os() }}\
 [tasks."verify:rebar"]
 description = "Run rebar3 verification checks"
 run = """
+rebar3 fmt --check
 rebar3 compile
 rebar3 as test compile
 rebar3 xref
