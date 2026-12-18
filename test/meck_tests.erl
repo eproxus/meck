@@ -1503,6 +1503,25 @@ meck_module_attributes_test() ->
                                     meck_test_module:module_info()))),
     ?assertEqual(ok, meck:unload(meck_test_module)).
 
+mock_module_with_unsafe_attribute_test() ->
+    with_module(
+        ~"""
+        -module(meck_unsafe_test_module).
+        -export([unsafe_fun/0, possibly_unsafe_fun/0, safe_fun/0]).
+        -unsafe([{unsafe_fun, 0}, {possibly_unsafe_fun, 0, possibly}]).
+
+        unsafe_fun() -> ok.
+        possibly_unsafe_fun() -> ok.
+        safe_fun() -> ok.
+        """,
+        fun(Mod) ->
+            ?assertEqual(ok, meck:new(Mod, [no_link])),
+            ?assertEqual(ok, meck:expect(Mod, safe_fun, 0, mocked)),
+            ?assertEqual(mocked, Mod:safe_fun()),
+            ?assertEqual(ok, meck:unload(Mod))
+        end
+    ).
+
 meck_implicit_new_test()->
     meck:expect(meck_test_module, c, [{[1, 1], foo},
                                       {['_', '_'], bar}]),
@@ -1783,4 +1802,60 @@ wait_message(Pid, ExpMsgs, Retries) ->
        true ->
             timer:sleep(1),
             wait_message(Pid, ExpMsgs, Retries - 1)
+    end.
+
+with_module(Source, Fun) ->
+    with_module(Source, #{}, Fun).
+
+with_module(Source, Opts, Fun) ->
+    Forms = parse_tokens(unicode:characters_to_list(Source), 1, []),
+    {ok, Mod, Beam} = compile:forms(Forms),
+    BeamFile = case maps:get(load_from, Opts, memory) of
+        disk ->
+            File = atom_to_list(Mod) ++ ".beam",
+            ok = file:write_file(File, Beam),
+            File;
+        memory ->
+            ""
+    end,
+    {module, Mod} = code:load_binary(Mod, BeamFile, Beam),
+    try
+        Fun(Mod)
+    after
+        case lists:member(Mod, meck:mocked()) of
+            true -> meck:unload(Mod);
+            false -> ok
+        end,
+        _ = case BeamFile of
+            "" -> ok;
+            _ -> file:delete(BeamFile)
+        end,
+        _ = code:purge(Mod),
+        _ = code:delete(Mod)
+    end.
+
+parse_tokens(eof, _Line, Acc) ->
+    lists:reverse(Acc);
+parse_tokens(Chars, Line, Acc) when is_list(Chars) ->
+    case scan_form(Chars, Line) of
+        {ok, Tokens, EndLine, Rest} ->
+            {ok, Form} = erl_parse:parse_form(Tokens),
+            parse_tokens(Rest, EndLine, [Form | Acc]);
+        eof ->
+            lists:reverse(Acc)
+    end.
+
+scan_form(Chars, Line) ->
+    case erl_scan:tokens([], Chars, Line) of
+        {done, {ok, Tokens, EndLine}, Rest} ->
+            {ok, Tokens, EndLine, Rest};
+        {done, {eof, _EndLine}, _Rest} ->
+            eof;
+        {more, Cont} ->
+            case erl_scan:tokens(Cont, eof, Line) of
+                {done, {ok, Tokens, EndLine}, Rest} ->
+                    {ok, Tokens, EndLine, Rest};
+                {done, {eof, _EndLine}, _Rest} ->
+                    eof
+            end
     end.

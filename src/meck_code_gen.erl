@@ -61,6 +61,7 @@ get_current_call() ->
 attribute({Key, _Value}, Attrs)
     when Key =:= vsn;
          Key =:= deprecated;
+         Key =:= unsafe;
          Key =:= optional_callbacks;
      Key =:= dialyzer ->
     Attrs;
