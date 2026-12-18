@@ -152,10 +152,8 @@ set_expect(Mod, Expect) ->
         exit:{noproc, _Details} ->
             Options = [Mod, [passthrough]],
             case gen_server:start({local, Proc}, ?MODULE, Options, []) of
-                {ok, Pid} ->
-                    Result = gen_server:call(Proc, {set_expect, Expect}),
-                    true = erlang:link(Pid),
-                    Result;
+                {ok, _Pid} ->
+                    gen_server:call(Proc, {set_expect, Expect});
                 {error, {{undefined_module, Mod}, _StackTrace}} ->
                     erlang:error({not_mocked, Mod})
             end

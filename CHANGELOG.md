@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
+### Changed
+
+- Remove the ineffective process link on mocks created implicitly by
+  `meck:expect/3,4` and document that they must be unloaded explicitly with
+  `meck:unload/0,1`
+
 ### Fixed
 
 - Keep `no_history` enabled when calling `meck:reset/1` and document

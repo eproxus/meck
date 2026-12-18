@@ -27,8 +27,8 @@ A mocking library for Erlang.
       `non_strict` option)
     * Automatic mock creation for existing modules when mocking functions
     * Invalidation of mocks that are not called correctly
-    * Automatic unloading when the creating process crashes (disable with the
-      `no_link` option)
+    * Automatic unloading of mocks created with `meck:new/1,2` when the
+      creating process stops or crashes (disable with the `no_link` option)
     * Listing of all current mocks
     * Mocking of sticky modules (with the `unstick` option)
     * Automatic backup and restore of cover data, with the possibility to

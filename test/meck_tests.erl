@@ -1903,6 +1903,65 @@ meck_implicit_new_test() ->
     ?assertMatch(foo, meck_test_module:c(1, 1)),
     meck:unload().
 
+meck_implicit_new_survives_normal_exit_test() ->
+    {_Pid, Ref} = spawn_monitor(fun() ->
+        ok = meck:expect(meck_test_module, c, 2, changed)
+    end),
+    receive
+        {'DOWN', Ref, process, _, normal} -> ok
+    after 5000 ->
+        error(timeout)
+    end,
+    try
+        ?assertEqual([meck_test_module], meck:mocked()),
+        ?assertEqual(changed, meck_test_module:c(1, 2))
+    after
+        ?assertEqual(ok, meck:unload(meck_test_module))
+    end,
+    ?assertEqual([], meck:mocked()).
+
+meck_implicit_new_survives_crash_test() ->
+    {_Pid, Ref} = spawn_monitor(fun() ->
+        ok = meck:expect(meck_test_module, c, 2, changed),
+        exit(crash)
+    end),
+    receive
+        {'DOWN', Ref, process, _, crash} -> ok
+    after 5000 ->
+        error(timeout)
+    end,
+    try
+        ?assertEqual([meck_test_module], meck:mocked()),
+        ?assertEqual(changed, meck_test_module:c(1, 2))
+    after
+        ?assertEqual(ok, meck:unload(meck_test_module))
+    end,
+    ?assertEqual([], meck:mocked()).
+
+meck_implicit_new_not_linked_test() ->
+    Parent = self(),
+    {_Pid, Ref} = spawn_monitor(fun() ->
+        ok = meck:expect(meck_test_module, c, 2, changed),
+        {links, Links} = process_info(self(), links),
+        Parent ! {links, Links}
+    end),
+    receive
+        {'DOWN', Ref, process, _, normal} -> ok
+    after 5000 ->
+        error(timeout)
+    end,
+    try
+        Links =
+            receive
+                {links, L} -> L
+            after 5000 ->
+                error(timeout)
+            end,
+        ?assertEqual([], Links)
+    after
+        ?assertEqual(ok, meck:unload(meck_test_module))
+    end.
+
 wait_for_zero_calls_test() ->
     %% Given
     meck:new(test, [non_strict]),

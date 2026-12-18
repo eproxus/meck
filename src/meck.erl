@@ -270,6 +270,11 @@ new(Mod, Options) when is_list(Mod) ->
 %% expectation is called with the wrong number of arguments or invalid
 %% arguments the mock module(s) is invalidated. It is also invalidated if
 %% an unexpected exception occurs.
+%%
+%% If `Mod' is an existing module that is not mocked yet, a passthrough mock is
+%% created implicitly. Implicitly created mocks are not linked to the calling
+%% process and stay loaded until explicitly unloaded with {@link unload/0} or
+%% {@link unload/1}.
 -spec expect(Mods, Func, Expectation) -> ok when
     Mods :: Mod | [Mod],
     Mod :: atom(),
