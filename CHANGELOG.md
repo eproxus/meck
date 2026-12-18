@@ -7,6 +7,10 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 ## [Unreleased]
 
+*None*.
+
+## [1.2.3] - 2026-12-18
+
 ### Fixed
 
 - Recompile strict passthrough mocks when force-deleting or re-adding functions
@@ -403,7 +407,8 @@ The format is based on [Keep a Changelog], and this project adheres to
 
 - dialyzer unmatched return errors ([\#24](https://github.com/eproxus/meck/issues/24))
 
-[Unreleased]: https://github.com/eproxus/meck/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/eproxus/meck/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/eproxus/meck/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/eproxus/meck/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/eproxus/meck/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/eproxus/meck/compare/v1.1.1...v1.2.0
