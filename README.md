@@ -277,7 +277,7 @@ Two limits apply on remote `cover` nodes:
 * Passthrough calls are not counted while a mock is active.
 * Exporting or analyzing coverage while a mock is still loaded fails to collect
   data for that module on the remote node. Unload all mocks before calling
-  `cover:export/1` or `cover:analyze/1`.
+  `cover:export/1` or `cover:analyse/1`.
 
 ## Contributing
 
