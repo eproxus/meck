@@ -1622,30 +1622,42 @@ remote_meck_test_() ->
     ]}.
 
 remote_setup() ->
-    [] = os:cmd("epmd -daemon"),
-    net_kernel:start(['meck_eunit_test@127.0.0.1', longnames]),
-    {ok, Pid, Node} = peer:start_link(#{
+    BasePeerOpts = #{
         name => meck_remote_test,
-        host => "127.0.0.1",
         args => ["-pa", test_dir()]
-    }),
+    },
+    {StartedDist, PeerOpts} =
+        case erlang:is_alive() of
+            true ->
+                {false, BasePeerOpts};
+            false ->
+                [] = os:cmd("epmd -daemon"),
+                {ok, _} = net_kernel:start('meck_eunit_test@127.0.0.1', #{
+                    name_domain => longnames
+                }),
+                {true, BasePeerOpts#{host => "127.0.0.1"}}
+        end,
+    {ok, Pid, Node} = peer:start_link(PeerOpts),
     {Mod, Bin, File} = code:get_object_code(meck),
     true = rpc:call(Node, code, add_path, [filename:dirname(File)]),
     {module, Mod} = rpc:call(Node, code, load_binary, [Mod, File, Bin]),
     {module, meck_test_module} =
         rpc:call(Node, code, load_file, [meck_test_module]),
-    {Pid, Node, meck_test_module}.
+    {StartedDist, Pid, Node, meck_test_module}.
 
-remote_teardown({Pid, _Node, _Mod}) ->
+remote_teardown({StartedDist, Pid, _Node, _Mod}) ->
     ok = peer:stop(Pid),
-    ok = net_kernel:stop().
+    case StartedDist of
+        true -> ok = net_kernel:stop();
+        false -> ok
+    end.
 
-remote_meck_({_Pid, Node, Mod}) ->
+remote_meck_({_StartedDist, _Pid, Node, Mod}) ->
     ?assertEqual(ok, rpc:call(Node, meck, new, [Mod, [no_link, non_strict]])),
     ?assertEqual(ok, rpc:call(Node, meck, expect, [Mod, test, 0, true])),
     ?assertEqual(true, rpc:call(Node, Mod, test, [])).
 
-remote_meck_cover_({_Pid, Node, Mod}) ->
+remote_meck_cover_({_StartedDist, _Pid, Node, Mod}) ->
     {ok, Mod} = cover:compile(test_file(Mod, ".erl")),
     {ok, _Nodes} = cover:start([Node]),
     ?assertEqual(ok, rpc:call(Node, meck, new, [Mod])).
