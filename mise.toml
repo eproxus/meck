@@ -2,8 +2,8 @@
 erlang = "29.1"
 rebar = "3.28.1"
 arbitre = "latest"
+bat = "latest"
 gh = "latest"
-glow = "latest"
 markdownlint-cli2 = "latest"
 shellcheck = "latest"
 yamllint = "latest"
@@ -257,7 +257,7 @@ if [ -n "${COMMITS}" ]; then
   printf '%s\n' "${COMMITS}"
 fi
 echo ""
-printf '%s\n' "${NOTES}" | glow
+printf '%s\n' "${NOTES}" | bat -l md --style=plain --paging=never
 """
 
 [tasks."release:github"]
